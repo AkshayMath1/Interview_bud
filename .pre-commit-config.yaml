@@ -1,0 +1,48 @@
+# Runs before every commit. Run by hand with: uv run python -m pre_commit run --all-files
+#
+# Hooks use the tool versions in uv.lock, so commits and manual runs always agree.
+# They start through "python -m" because Windows Smart App Control can block the
+# unsigned .exe launchers that Python packages install.
+repos:
+  - repo: local
+    hooks:
+      # Needs gitleaks installed: winget install Gitleaks.Gitleaks
+      - id: gitleaks
+        name: look for leaked secrets
+        entry: gitleaks git --pre-commit --redact --staged --verbose
+        language: system
+        pass_filenames: false
+      - id: check-added-large-files
+        name: check for large files
+        entry: uv run python -m pre_commit_hooks.check_added_large_files
+        language: system
+      - id: check-yaml
+        name: check yaml
+        entry: uv run python -m pre_commit_hooks.check_yaml
+        language: system
+        types: [yaml]
+      - id: check-toml
+        name: check toml
+        entry: uv run python -m pre_commit_hooks.check_toml
+        language: system
+        types: [toml]
+      - id: end-of-file-fixer
+        name: fix end of files
+        entry: uv run python -m pre_commit_hooks.end_of_file_fixer
+        language: system
+        types: [text]
+      - id: trailing-whitespace
+        name: trim trailing whitespace
+        entry: uv run python -m pre_commit_hooks.trailing_whitespace_fixer
+        language: system
+        types: [text]
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types: [python]

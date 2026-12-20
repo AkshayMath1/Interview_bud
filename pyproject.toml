@@ -1,0 +1,38 @@
+[project]
+name = "interview-bud"
+version = "0.1.0"
+description = "A voice and coding interview agent that probes gaps instead of correcting them."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic-settings>=2.16.4",
+    "strands-agents-evals>=1.14.0",
+    "strands-agents[ollama,openai,otel]>=1.70.0",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pre-commit-hooks>=6.0.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E, F: errors. I: import order. B: likely bugs. UP: modern syntax. S: security. ASYNC: async mistakes.
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"] # asserts and fake keys are normal in tests
