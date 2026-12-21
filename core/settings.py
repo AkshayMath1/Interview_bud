@@ -28,6 +28,11 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_model: str = "gpt-6-luna"
 
+    # Tracing is off when both keys are empty.
+    langfuse_public_key: str = ""
+    langfuse_secret_key: SecretStr = SecretStr("")
+    langfuse_base_url: str = "https://cloud.langfuse.com"
+
     @model_validator(mode="after")
     def require_key_for_openai(self) -> Self:
         """Fail at startup, not in the middle of an interview."""
@@ -37,6 +42,15 @@ class Settings(BaseSettings):
         if self.openai_api_key is None or not self.openai_api_key.get_secret_value().strip():
             raise ValueError(
                 "OPENAI_API_KEY is missing. Add it to .env, or set LLM_PROVIDER=ollama."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def require_both_langfuse_keys(self) -> Self:
+        """One key alone is a setup mistake, and traces would silently go missing."""
+        if bool(self.langfuse_public_key) != bool(self.langfuse_secret_key.get_secret_value()):
+            raise ValueError(
+                "Set both LANGFUSE_PUBLIC_KEY and LANGFUSE_SECRET_KEY, or leave both empty."
             )
         return self
 

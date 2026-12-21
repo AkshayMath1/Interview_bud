@@ -1,0 +1,39 @@
+{
+  // Press F5 in VS Code and pick one of these to stop at your breakpoints.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug test: second call remembers the first",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests/unit/test_interview.py::test_second_call_remembers_the_first", "-s"],
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Debug test: topic is asked until one is given",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "pytest",
+      "args": ["tests/unit/test_interview.py::test_topic_is_asked_until_one_is_given", "-s"],
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "Debug a real interview",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "scripts.interview",
+      "args": ["caching"],
+      "python": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

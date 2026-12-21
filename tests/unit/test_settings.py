@@ -50,3 +50,11 @@ def test_unknown_provider_is_rejected(monkeypatch):
 
     with pytest.raises(ValidationError, match="llm_provider"):
         load()
+
+
+@pytest.mark.parametrize("name", ["LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"])
+def test_one_langfuse_key_alone_gives_a_clear_error(monkeypatch, name):
+    monkeypatch.setenv(name, "fake-key")
+
+    with pytest.raises(ValidationError, match="Set both LANGFUSE_PUBLIC_KEY"):
+        load()
