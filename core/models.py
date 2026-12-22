@@ -1,27 +1,47 @@
-"""Creates the language model chosen in the settings."""
+"""Creates the model for a role. Every call goes through the LLM gateway.
 
-from strands.models import Model
-from strands.models.ollama import OllamaModel
+The app never names a real model or holds a provider key. It asks for a role, and the
+gateway's config decides which model serves it (see deploy/litellm/).
+"""
+
+from typing import Any, Literal, get_args
+
+from opentelemetry import propagate
 from strands.models.openai import OpenAIModel
 
 from core.settings import Settings
 
-TIMEOUT_SECONDS = 300  # The first local call also loads the model.
+Role = Literal["planner", "evaluator", "interviewer", "judge", "curator"]
+ROLES: tuple[Role, ...] = get_args(Role)
+
+# Longer than the gateway's worst case (every try timing out, then the fallback), so the
+# gateway always finishes first. tests/unit/test_gateway_config.py checks this.
+TIMEOUT_SECONDS = 660
 
 
-def create_model(settings: Settings) -> Model:
-    if settings.llm_provider == "openai":
-        return OpenAIModel(
-            client_args={
-                "api_key": settings.openai_api_key.get_secret_value(),
-                "timeout": TIMEOUT_SECONDS,
-            },
-            model_id=settings.openai_model,
-        )
-    return OllamaModel(
-        host=settings.ollama_host,
-        ollama_client_args={"timeout": TIMEOUT_SECONDS},
-        model_id=settings.ollama_model,
-        # Qwen can write long hidden reasoning first, which is too slow for a conversation.
-        additional_args={"think": False},
+class GatewayModel(OpenAIModel):
+    """The gateway speaks the OpenAI API, so this is Strands' OpenAI model with one addition."""
+
+    def format_request(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        request = super().format_request(*args, **kwargs)
+        # Pass on the current trace id (W3C "traceparent" header). The gateway then puts
+        # its own span, with the real model and the cost, inside the same trace.
+        headers: dict[str, str] = {}
+        propagate.inject(headers)
+        if headers:
+            request["extra_headers"] = {**request.get("extra_headers", {}), **headers}
+        return request
+
+
+def create_model(settings: Settings, role: Role) -> GatewayModel:
+    if role not in ROLES:
+        raise ValueError(f"Unknown role {role!r}. Choose one of: {', '.join(ROLES)}.")
+    return GatewayModel(
+        client_args={
+            "api_key": settings.gateway_api_key.get_secret_value(),
+            "base_url": f"{settings.gateway_url.rstrip('/')}/v1",
+            "timeout": TIMEOUT_SECONDS,
+            "max_retries": 0,  # The gateway retries and falls back. Retrying here too multiplies.
+        },
+        model_id=role,
     )

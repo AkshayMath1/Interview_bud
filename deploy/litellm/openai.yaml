@@ -1,0 +1,62 @@
+# Real interviews: OpenAI serves every role, one model per job (see the plan's model table).
+# If OpenAI fails (outage, rate limit, wrong key, budget spent), the local model answers.
+# Amazon Bedrock replaces that local backup in step 14.
+
+x-ollama: &ollama
+  model: ollama_chat/qwen3.5:4b
+  api_base: os.environ/OLLAMA_API_BASE
+  reasoning_effort: none
+  keep_alive: 30m
+  timeout: 180
+
+model_list:
+  - model_name: planner # Runs once per interview; a poor rubric spoils it all.
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 60
+      max_budget: 0.30 # US dollars per day
+      budget_duration: 1d
+  - model_name: evaluator # Runs on every answer, so fast and cheap.
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 20
+      max_budget: 0.20
+      budget_duration: 1d
+  - model_name: interviewer # Natural tone; the candidate waits for it.
+    litellm_params:
+      model: openai/gpt-6.1-terra
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 30
+      max_budget: 0.50
+      budget_duration: 1d
+  - model_name: judge # Accuracy matters more than speed.
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 120
+      max_budget: 0.30
+      budget_duration: 1d
+  - model_name: curator # Simple extraction.
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 30
+      max_budget: 0.10
+      budget_duration: 1d
+  - model_name: local-backup
+    litellm_params: *ollama
+
+router_settings:
+  fallbacks:
+    - planner: [local-backup]
+    - evaluator: [local-backup]
+    - interviewer: [local-backup]
+    - judge: [local-backup]
+    - curator: [local-backup]
+
+litellm_settings:
+  num_retries: 1
+  callbacks: [langfuse_otel]
+  drop_params: true

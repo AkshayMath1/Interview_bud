@@ -4,6 +4,8 @@ import copy
 
 from strands.models import Model
 
+from core.settings import Settings
+
 
 class FakeModel(Model):
     """Returns prepared replies and remembers what it was sent."""
@@ -34,3 +36,8 @@ class FakeModel(Model):
 
     def update_config(self, **model_config):
         raise NotImplementedError
+
+
+def make_settings(**values) -> Settings:
+    """Settings for tests: ignores the real .env file and fills in the required gateway key."""
+    return Settings(_env_file=None, **{"gateway_api_key": "test-key", **values})

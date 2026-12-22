@@ -5,7 +5,7 @@ variables win over .env, which lets Docker and CI override local values.
 """
 
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Self
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -20,13 +20,9 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
-    llm_provider: Literal["ollama", "openai"] = "ollama"
-
-    ollama_host: str = "http://localhost:11434"
-    ollama_model: str = "qwen3.5:4b"
-
-    openai_api_key: SecretStr | None = None
-    openai_model: str = "gpt-6-luna"
+    # Every model call goes through the LLM gateway. Provider keys live only there.
+    gateway_url: str = "http://localhost:4000"
+    gateway_api_key: SecretStr = SecretStr("")
 
     # Tracing is off when both keys are empty.
     langfuse_public_key: str = ""
@@ -34,15 +30,10 @@ class Settings(BaseSettings):
     langfuse_base_url: str = "https://cloud.langfuse.com"
 
     @model_validator(mode="after")
-    def require_key_for_openai(self) -> Self:
+    def require_gateway_key(self) -> Self:
         """Fail at startup, not in the middle of an interview."""
-        if self.llm_provider != "openai":
-            return self
-        # A copied .env.example has "OPENAI_API_KEY=", which arrives as "".
-        if self.openai_api_key is None or not self.openai_api_key.get_secret_value().strip():
-            raise ValueError(
-                "OPENAI_API_KEY is missing. Add it to .env, or set LLM_PROVIDER=ollama."
-            )
+        if not self.gateway_api_key.get_secret_value().strip():
+            raise ValueError("GATEWAY_API_KEY is missing. Copy LITELLM_MASTER_KEY's value into it.")
         return self
 
     @model_validator(mode="after")

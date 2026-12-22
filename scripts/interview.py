@@ -10,14 +10,13 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
-import httpx
-import ollama
 import openai
 from strands import Agent
+from strands.types.exceptions import ModelThrottledException
 
 from core.agents.interviewer import PROMPT_VERSION, create_interviewer, opening_request
 from core.models import create_model
-from core.settings import get_settings
+from core.settings import Settings, get_settings
 from core.tracing import setup_tracing
 
 TRANSCRIPTS = Path("transcripts")
@@ -70,6 +69,13 @@ def print_reply(**event) -> None:
     print(event.get("data", ""), end="", flush=True)
 
 
+def gateway_down(settings: Settings) -> str:
+    return (
+        f"The LLM gateway isn't answering at {settings.gateway_url}. "
+        "Start it with: docker compose up -d gateway"
+    )
+
+
 def main() -> int:
     for stream in (sys.stdin, sys.stdout):
         stream.reconfigure(encoding="utf-8")  # Windows consoles may not default to UTF-8.
@@ -77,7 +83,9 @@ def main() -> int:
     settings = get_settings()
     telemetry = setup_tracing(settings)
     session_id = str(uuid4())
-    agent = create_interviewer(create_model(settings), session_id, on_event=print_reply)
+    agent = create_interviewer(
+        create_model(settings, "interviewer"), session_id, on_event=print_reply
+    )
 
     try:
         topic = choose_topic()
@@ -88,7 +96,10 @@ def main() -> int:
     exit_code = 0
     try:
         run_interview(agent, topic, read_from_terminal)
-    except (ConnectionError, httpx.HTTPError, ollama.ResponseError, openai.OpenAIError) as error:
+    except openai.APIConnectionError:
+        print(f"\n{gateway_down(settings)}", file=sys.stderr)
+        exit_code = 1
+    except (openai.OpenAIError, ModelThrottledException) as error:
         print(f"\nThe model call failed: {error}", file=sys.stderr)
         exit_code = 1
     finally:

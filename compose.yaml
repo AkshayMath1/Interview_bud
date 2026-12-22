@@ -1,0 +1,28 @@
+# Services that run in Docker. Start the gateway with: docker compose up -d gateway
+# Values like ${OPENAI_API_KEY} come from the .env file next to this one.
+name: interview-bud
+
+services:
+  gateway:
+    # Pinned: this container holds every provider key, so upgrade it on purpose, not by accident.
+    image: docker.litellm.ai/berriai/litellm:v1.114.2
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    ports:
+      - "127.0.0.1:4000:4000" # Reachable from this computer only.
+    volumes:
+      - ./deploy/litellm/${GATEWAY_PROFILE:-dev}.yaml:/app/config.yaml:ro
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY in .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OLLAMA_API_BASE: http://host.docker.internal:11434 # Ollama runs on this computer, outside Docker.
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_HOST: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+    extra_hosts:
+      - "host.docker.internal:host-gateway" #special Docker word: "my computer's IP address"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped

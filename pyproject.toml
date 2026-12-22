@@ -7,7 +7,7 @@ requires-python = ">=3.11"
 dependencies = [
     "pydantic-settings>=2.16.4",
     "strands-agents-evals>=1.14.0",
-    "strands-agents[ollama,openai,otel]>=1.70.0",
+    "strands-agents[openai,otel]>=1.70.0",
 ]
 
 [dependency-groups]
@@ -16,6 +16,7 @@ dev = [
     "pre-commit-hooks>=6.0.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "pyyaml>=6.0.5",
     "ruff>=0.17.8",
 ]
 
@@ -24,7 +25,10 @@ pythonpath = ["."]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "--strict-markers"
+addopts = "--strict-markers -m 'not gateway'"
+markers = [
+    "gateway: needs the LLM gateway running (docker compose up -d gateway). Run with: -m gateway",
+]
 
 [tool.ruff]
 line-length = 100

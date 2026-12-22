@@ -1,0 +1,43 @@
+# Development profile: every role runs on the free local model.
+# The judge is the exception (see the plan): it uses OpenAI and falls back to Ollama
+# when there is no key or OpenAI fails.
+#
+# Agents only know role names (planner, evaluator, ...). This file decides which model
+# serves each role, so switching a model needs no code change.
+
+x-ollama: &ollama
+  model: ollama_chat/qwen3.5:4b
+  api_base: os.environ/OLLAMA_API_BASE
+  reasoning_effort: none # Qwen's hidden reasoning is too slow for a conversation.
+  keep_alive: 30m # Keep the model in GPU memory between calls.
+  #This is how long the model stays loaded in GPU memory after a call finishes.
+  timeout: 180 # The first call also loads the model into memory.
+
+model_list:
+  - model_name: planner
+    litellm_params: *ollama
+  - model_name: evaluator
+    litellm_params: *ollama
+  - model_name: interviewer
+    litellm_params: *ollama
+  - model_name: curator
+    litellm_params: *ollama
+  - model_name: judge
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 60
+      max_budget: 0.20 # US dollars per day. Over it, calls fail and the fallback answers.
+      budget_duration: 1d
+  # Not a role: the model that answers when a role's own model fails.
+  - model_name: local-backup
+    litellm_params: *ollama
+
+router_settings:
+  fallbacks:
+    - judge: [local-backup]
+
+litellm_settings:
+  num_retries: 1 # One retry for brief errors, then the fallback.
+  callbacks: [langfuse_otel] # Cost and model of each call. Off when the Langfuse keys are empty.
+  drop_params: true # Ignore request options a provider doesn't support.

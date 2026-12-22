@@ -3,9 +3,22 @@
 import base64
 import os
 
+from opentelemetry.sdk.trace import SpanProcessor
 from strands.telemetry import StrandsTelemetry
 
 from core.settings import Settings
+
+
+class CountModelCallsOnce(SpanProcessor):
+    """The gateway adds its own span for each model call, with the real model, tokens and cost.
+
+    Strands' "chat" span records the same tokens, so Langfuse would count them twice.
+    Marking it as a plain span leaves the gateway's span as the one that counts.
+    """
+
+    def on_start(self, span, parent_context=None) -> None:
+        if span.name == "chat":
+            span.set_attribute("langfuse.observation.type", "span")
 
 
 def setup_tracing(settings: Settings) -> StrandsTelemetry | None:
@@ -25,6 +38,7 @@ def setup_tracing(settings: Settings) -> StrandsTelemetry | None:
     login = base64.b64encode(f"{settings.langfuse_public_key}:{secret_key}".encode()).decode()
     telemetry = StrandsTelemetry()
     telemetry.setup_baggage_processor(lambda key: key == "session.id")
+    telemetry.tracer_provider.add_span_processor(CountModelCallsOnce())
     telemetry.setup_otlp_exporter(
         endpoint=f"{base_url}/api/public/otel/v1/traces",
         headers={
