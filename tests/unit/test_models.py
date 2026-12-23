@@ -2,7 +2,7 @@ import pytest
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 
-from core.models import ROLES, GatewayModel, create_model
+from core.models import BACKUP_MODEL, ROLES, GatewayModel, create_backup_model, create_model
 from tests.fakes import make_settings
 
 
@@ -15,6 +15,13 @@ def test_every_role_goes_to_the_gateway(role):
     assert model.client_args["base_url"] == "http://gateway.test:4000/v1"
     assert model.client_args["api_key"] == "test-key"
     assert model.client_args["max_retries"] == 0
+
+
+def test_the_backup_model_goes_to_the_gateway():
+    model = create_backup_model(make_settings(gateway_url="http://gateway.test:4000/"))
+
+    assert model.get_config()["model_id"] == BACKUP_MODEL == "local-backup"
+    assert model.client_args["base_url"] == "http://gateway.test:4000/v1"
 
 
 def test_unknown_role_is_rejected():

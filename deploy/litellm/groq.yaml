@@ -1,0 +1,72 @@
+# Groq profile: open models on Groq's fast hardware, with a free tier. A real cloud provider
+# to test with before the OpenAI key is in place. Both models are production models on
+# console.groq.com/docs/models and are in LiteLLM's price table, so traces show their cost.
+# Checked 23 December 2026.
+# If Groq fails (rate limit on the free tier, outage, no key), the local model answers.
+
+x-ollama: &ollama
+  model: ollama_chat/qwen3.5:4b
+  api_base: os.environ/OLLAMA_API_BASE
+  reasoning_effort: none
+  keep_alive: 30m
+  num_ctx: 16384 # Room for a whole plan and a long interview. Ollama's default is smaller,
+  # and it drops what doesn't fit without saying so.
+  timeout: 180
+
+model_list:
+  - model_name: planner # Runs once; the bigger model writes better marking schemes.
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: medium
+      timeout: 60
+      max_budget: 0.05 # US dollars per day, at Groq's paid prices. The free tier costs nothing.
+      # 0.01 ran out after about 6 plans once each question had a deeper one.
+      budget_duration: 1d
+  - model_name: evaluator # Runs on every answer: small, with little reasoning, so it is fast.
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: low
+      timeout: 20
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: interviewer # The candidate waits for it, so: small model, little reasoning.
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: low
+      timeout: 20
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: judge
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: medium
+      timeout: 60
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: curator
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: low
+      timeout: 30
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: local-backup
+    litellm_params: *ollama
+
+router_settings:
+  fallbacks:
+    - planner: [local-backup]
+    - evaluator: [local-backup]
+    - interviewer: [local-backup]
+    - judge: [local-backup]
+    - curator: [local-backup]
+
+litellm_settings:
+  num_retries: 1
+  callbacks: [langfuse_otel]
+  drop_params: true

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from core.models import ROLES, TIMEOUT_SECONDS
+from core.models import BACKUP_MODEL, ROLES, TIMEOUT_SECONDS
 
 PROFILES = sorted(Path("deploy/litellm").glob("*.yaml"))
 
@@ -22,8 +22,8 @@ def is_local(params: dict) -> bool:
     return params["model"].startswith("ollama")
 
 
-def test_both_profiles_exist():
-    assert [path.stem for path in PROFILES] == ["dev", "openai"]
+def test_every_profile_exists():
+    assert [path.stem for path in PROFILES] == ["dev", "groq", "openai"]
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
@@ -33,6 +33,13 @@ def test_every_role_has_a_model_with_a_timeout(path):
     for role in ROLES:
         assert role in models, f"{path.name} has no model for {role}"
         assert models[role].get("timeout"), f"{role} in {path.name} has no timeout"
+
+
+@pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
+def test_every_profile_has_the_local_backup_the_app_can_call(path):
+    models = deployments(load(path))
+
+    assert BACKUP_MODEL in models and is_local(models[BACKUP_MODEL])
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)

@@ -36,6 +36,19 @@ class GatewayModel(OpenAIModel):
 def create_model(settings: Settings, role: Role) -> GatewayModel:
     if role not in ROLES:
         raise ValueError(f"Unknown role {role!r}. Choose one of: {', '.join(ROLES)}.")
+    return _gateway_model(settings, role)
+
+
+# The gateway's local model, which every profile defines as the roles' fallback. The gateway
+# can fall back only before a reply starts; this lets the app try it after a reply failed.
+BACKUP_MODEL = "local-backup"
+
+
+def create_backup_model(settings: Settings) -> GatewayModel:
+    return _gateway_model(settings, BACKUP_MODEL)
+
+
+def _gateway_model(settings: Settings, model_id: str) -> GatewayModel:
     return GatewayModel(
         client_args={
             "api_key": settings.gateway_api_key.get_secret_value(),
@@ -43,5 +56,5 @@ def create_model(settings: Settings, role: Role) -> GatewayModel:
             "timeout": TIMEOUT_SECONDS,
             "max_retries": 0,  # The gateway retries and falls back. Retrying here too multiplies.
         },
-        model_id=role,
+        model_id=model_id,
     )

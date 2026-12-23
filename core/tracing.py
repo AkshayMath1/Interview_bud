@@ -2,11 +2,29 @@
 
 import base64
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 
+from opentelemetry import baggage
+from opentelemetry import context as otel_context
 from opentelemetry.sdk.trace import SpanProcessor
 from strands.telemetry import StrandsTelemetry
 
 from core.settings import Settings
+
+
+@contextmanager
+def session_baggage(session_id: str) -> Iterator[None]:
+    """Label every span started inside this block with the session ID.
+
+    Langfuse groups the traces of one interview by it. The baggage processor (below)
+    copies the label onto each span, ours and Strands' alike.
+    """
+    token = otel_context.attach(baggage.set_baggage("session.id", session_id))
+    try:
+        yield
+    finally:
+        otel_context.detach(token)
 
 
 class CountModelCallsOnce(SpanProcessor):

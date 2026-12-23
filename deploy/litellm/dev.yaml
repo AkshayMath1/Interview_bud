@@ -11,6 +11,8 @@ x-ollama: &ollama
   reasoning_effort: none # Qwen's hidden reasoning is too slow for a conversation.
   keep_alive: 30m # Keep the model in GPU memory between calls.
   #This is how long the model stays loaded in GPU memory after a call finishes.
+  num_ctx: 16384 # Room for a whole plan and a long interview. Ollama's default is smaller,
+  # and it drops what doesn't fit without saying so.
   timeout: 180 # The first call also loads the model into memory.
 
 model_list:

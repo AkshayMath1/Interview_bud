@@ -7,6 +7,8 @@ x-ollama: &ollama
   api_base: os.environ/OLLAMA_API_BASE
   reasoning_effort: none
   keep_alive: 30m
+  num_ctx: 16384 # Room for a whole plan and a long interview. Ollama's default is smaller,
+  # and it drops what doesn't fit without saying so.
   timeout: 180
 
 model_list:
