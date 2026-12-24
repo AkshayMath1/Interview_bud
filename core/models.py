@@ -4,7 +4,7 @@ The app never names a real model or holds a provider key. It asks for a role, an
 gateway's config decides which model serves it (see deploy/litellm/).
 """
 
-from typing import Any, Literal, get_args
+from typing import Any, Literal, TypeVar, get_args
 
 from opentelemetry import propagate
 from strands.models.openai import OpenAIModel
@@ -48,8 +48,20 @@ def create_backup_model(settings: Settings) -> GatewayModel:
     return _gateway_model(settings, BACKUP_MODEL)
 
 
-def _gateway_model(settings: Settings, model_id: str) -> GatewayModel:
-    return GatewayModel(
+M = TypeVar("M", bound=GatewayModel)
+
+
+def gateway_model(
+    settings: Settings,
+    model_id: str,
+    params: dict[str, Any] | None = None,
+    model_class: type[M] = GatewayModel,
+) -> M:
+    """Any model the gateway lists, by name, such as an eval candidate (deploy/litellm/).
+
+    `params` go into every request, for example {"reasoning_effort": "low"}.
+    """
+    return model_class(
         client_args={
             "api_key": settings.gateway_api_key.get_secret_value(),
             "base_url": f"{settings.gateway_url.rstrip('/')}/v1",
@@ -57,4 +69,9 @@ def _gateway_model(settings: Settings, model_id: str) -> GatewayModel:
             "max_retries": 0,  # The gateway retries and falls back. Retrying here too multiplies.
         },
         model_id=model_id,
+        params=params or {},
     )
+
+
+def _gateway_model(settings: Settings, model_id: str) -> GatewayModel:
+    return gateway_model(settings, model_id)

@@ -22,8 +22,12 @@ def is_local(params: dict) -> bool:
     return params["model"].startswith("ollama")
 
 
+def is_eval_candidate(name: str) -> bool:
+    return name.startswith("eval-")
+
+
 def test_every_profile_exists():
-    assert [path.stem for path in PROFILES] == ["dev", "groq", "openai"]
+    assert [path.stem for path in PROFILES] == ["dev", "evals", "groq", "openai"]
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
@@ -49,10 +53,24 @@ def test_every_paid_model_has_a_budget_and_a_fallback(path):
     models = deployments(config)
 
     for role, params in models.items():
-        if is_local(params):
+        if is_local(params) or is_eval_candidate(role):
             continue
         assert params.get("max_budget") and params.get("budget_duration"), role
         assert any(is_local(models[backup]) for backup in fallbacks.get(role, [])), role
+
+
+@pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)
+def test_eval_candidates_have_a_budget_and_never_fall_back(path):
+    # A fallback would make an eval report one model's results under another model's name.
+    config = load(path)
+    fallbacks = {k: v for rule in config["router_settings"]["fallbacks"] for k, v in rule.items()}
+
+    for name, params in deployments(config).items():
+        if not is_eval_candidate(name):
+            continue
+        assert name not in fallbacks, name
+        assert is_local(params) or (params.get("max_budget") and params.get("budget_duration"))
+        assert params.get("timeout"), name
 
 
 @pytest.mark.parametrize("path", PROFILES, ids=lambda path: path.stem)

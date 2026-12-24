@@ -10,7 +10,7 @@ import re
 MAX_WORDS = 60
 
 
-def _contains(text: str, term: str) -> bool:
+def contains_term(text: str, term: str) -> bool:
     """Whole-word match, ignoring case, so "TTL" doesn't match inside "subtitle"."""
     return re.search(rf"(?<!\w){re.escape(term.strip())}(?!\w)", text, re.IGNORECASE) is not None
 
@@ -29,7 +29,7 @@ def find_problems(question: str, giveaways: list[str], already_said: str) -> lis
     revealed = [
         term
         for term in giveaways
-        if term.strip() and _contains(question, term) and not _contains(already_said, term)
+        if term.strip() and contains_term(question, term) and not contains_term(already_said, term)
     ]
     if revealed:
         problems.append("uses words that give the answer away: " + ", ".join(revealed))

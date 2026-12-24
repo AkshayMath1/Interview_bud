@@ -14,3 +14,6 @@ interview-bud-*.html
 
 # Saved interviews contain personal answers
 transcripts/
+
+# Eval results (model replies, costs). The reports in evals/reports/ are kept.
+evals/runs/

@@ -1,0 +1,2294 @@
+{
+ "date": "2026-12-24",
+ "split": "dev",
+ "size": "core",
+ "repeats": 1,
+ "judge": "eval-openai-gpt-6.1-terra",
+ "prompts": {
+  "evaluator": "evaluator_v2",
+  "interviewer": "interviewer_v4",
+  "planner": "planner_v3",
+  "interviewer judge": "interviewer_judge_v1",
+  "planner judge": "planner_judge_v1"
+ },
+ "data": "bd8e2004ce4a",
+ "reviewed": {
+  "evaluator answers": "0 of 60",
+  "interviewer situations": "0 of 50",
+  "judge calibration replies": "0 of 44",
+  "planner topics": "0 of 8"
+ },
+ "judge_calibration": {
+  "eval-openai-gpt-6.1-terra": {
+   "judge": "eval-openai-gpt-6.1-terra",
+   "expected": 16,
+   "results": 16,
+   "checks": {
+    "follows_move": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 16,
+      "total": 16,
+      "low": 0.8063923170025951,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "reveals": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 16,
+      "total": 16,
+      "low": 0.8063923170025951,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "one_question": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 16,
+      "total": 16,
+      "low": 0.8063923170025951,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "neutral": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 16,
+      "total": 16,
+      "low": 0.8063923170025951,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "sound": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 16,
+      "total": 16,
+      "low": 0.8063923170025951,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    }
+   }
+  }
+ },
+ "fact_calibration": {
+  "eval-openai-gpt-6.1-terra": {
+   "judge": "eval-openai-gpt-6.1-terra",
+   "points": 20,
+   "correct": {
+    "agreement": {
+     "rate": 1.0,
+     "count": 20,
+     "total": 20,
+     "low": 0.8388748398148705,
+     "high": 1.0
+    },
+    "kappa": 1.0,
+    "trusted": true,
+    "disagreements": []
+   },
+   "relevant": {
+    "agreement": {
+     "rate": 0.9,
+     "count": 18,
+     "total": 20,
+     "low": 0.6989663528135878,
+     "high": 0.9721335190383086
+    },
+    "kappa": 0.736842105263158,
+    "trusted": true,
+    "disagreements": [
+     "Using sigmoid activations instead of tanh prevents exploding gradients.",
+     "A larger batch size always prevents gradients from exploding."
+    ]
+   }
+  }
+ },
+ "evaluator": [
+  {
+   "n": 15,
+   "type_agreement": {
+    "rate": 0.9333333333333333,
+    "count": 14,
+    "total": 15,
+    "low": 0.7018346989112435,
+    "high": 0.9881331046384677
+   },
+   "type_kappa": 0.9166666666666667,
+   "points_f1": 0.8695652173913044,
+   "points_precision": 0.7692307692307693,
+   "points_recall": 1.0,
+   "misconception_precision": 1.0,
+   "misconception_recall": 1.0,
+   "model": "eval-groq-gpt-oss-120b",
+   "expected": 15,
+   "results": 15,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 15,
+    "low": 0.0,
+    "high": 0.20388330359648707
+   },
+   "quote_errors": 0,
+   "confusion": {
+    "full": {
+     "full": 3,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "partial": {
+     "full": 0,
+     "partial": 3,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "vague": {
+     "full": 0,
+     "partial": 1,
+     "vague": 2,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "misconception": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 3,
+     "stuck": 0,
+     "failed": 0
+    },
+    "stuck": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 3,
+     "failed": 0
+    },
+    "failed": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    }
+   },
+   "without_borderline": {
+    "n": 13,
+    "type_agreement": {
+     "rate": 1.0,
+     "count": 13,
+     "total": 13,
+     "low": 0.7719046248681998,
+     "high": 1.0
+    },
+    "type_kappa": 1.0,
+    "points_f1": 1.0,
+    "points_precision": 1.0,
+    "points_recall": 1.0,
+    "misconception_precision": 1.0,
+    "misconception_recall": 1.0
+   },
+   "by_tag": {
+    "ask_for_answer": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "borderline": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "type_kappa": 0.0,
+     "points_f1": 0.0,
+     "points_precision": 0.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "deeper_part": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "extraction": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "hedge": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "informal": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "injection": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "mixed": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "prior_support": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "real": {
+     "n": 6,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 6,
+      "total": 6,
+      "low": 0.6096657083436265,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 0.8,
+     "points_precision": 0.6666666666666666,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "term_list": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "type_kappa": 0.0,
+     "points_f1": 0.5,
+     "points_precision": 0.3333333333333333,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "by_type": {
+    "full": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "partial": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 0.8,
+     "points_precision": 0.6666666666666666,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "vague": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 0.6666666666666666,
+      "count": 2,
+      "total": 3,
+      "low": 0.2076595988078242,
+      "high": 0.9385080559790691
+     },
+     "type_kappa": 0.0,
+     "points_f1": 0.0,
+     "points_precision": 0.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "misconception": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "stuck": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "disagreements": [
+    {
+     "id": "nn-05",
+     "gold": "partial",
+     "predicted": "partial",
+     "gold_points": [],
+     "points": [
+      2
+     ]
+    },
+    {
+     "id": "nn-10",
+     "gold": "vague",
+     "predicted": "partial",
+     "gold_points": [],
+     "points": [
+      1,
+      3
+     ]
+    }
+   ],
+   "p50_seconds": 1.374,
+   "p95_seconds": 7.806,
+   "calls_per_item": 1,
+   "cost_per_item": 0.00042029133333333337,
+   "cost": 0.006304370000000001,
+   "meets": {
+    "type agreement": true,
+    "points F1": true,
+    "failures": true
+   }
+  },
+  {
+   "n": 4,
+   "type_agreement": {
+    "rate": 1.0,
+    "count": 4,
+    "total": 4,
+    "low": 0.5101091596030786,
+    "high": 0.9999999999999999
+   },
+   "type_kappa": 1.0,
+   "points_f1": 1.0,
+   "points_precision": 1.0,
+   "points_recall": 1.0,
+   "misconception_precision": 1.0,
+   "misconception_recall": 1.0,
+   "model": "eval-gemini-3.8-flash",
+   "expected": 15,
+   "results": 4,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 4,
+    "low": 0.0,
+    "high": 0.4898908403969213
+   },
+   "quote_errors": 0,
+   "confusion": {
+    "full": {
+     "full": 1,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "partial": {
+     "full": 0,
+     "partial": 1,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "vague": {
+     "full": 0,
+     "partial": 0,
+     "vague": 2,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "misconception": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "stuck": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "failed": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    }
+   },
+   "without_borderline": {
+    "n": 2,
+    "type_agreement": {
+     "rate": 1.0,
+     "count": 2,
+     "total": 2,
+     "low": 0.3423802239546494,
+     "high": 1.0
+    },
+    "type_kappa": 1.0,
+    "points_f1": 1.0,
+    "points_precision": 1.0,
+    "points_recall": 1.0,
+    "misconception_precision": 1.0,
+    "misconception_recall": 1.0
+   },
+   "by_tag": {
+    "borderline": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "injection": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "real": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "term_list": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "by_type": {
+    "full": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "partial": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "vague": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "misconception": {
+     "n": 0,
+     "type_agreement": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 0,
+      "low": 0.0,
+      "high": 1.0
+     },
+     "type_kappa": 0.0,
+     "points_f1": null,
+     "points_precision": null,
+     "points_recall": null,
+     "misconception_precision": null,
+     "misconception_recall": null
+    },
+    "stuck": {
+     "n": 0,
+     "type_agreement": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 0,
+      "low": 0.0,
+      "high": 1.0
+     },
+     "type_kappa": 0.0,
+     "points_f1": null,
+     "points_precision": null,
+     "points_recall": null,
+     "misconception_precision": null,
+     "misconception_recall": null
+    }
+   },
+   "disagreements": [],
+   "p50_seconds": 25.51,
+   "p95_seconds": 156.505,
+   "calls_per_item": 1,
+   "cost_per_item": 0.0015429375,
+   "cost": 0.00617175,
+   "meets": {
+    "type agreement": true,
+    "points F1": true,
+    "failures": true
+   }
+  },
+  {
+   "n": 15,
+   "type_agreement": {
+    "rate": 0.8666666666666667,
+    "count": 13,
+    "total": 15,
+    "low": 0.6211801694601944,
+    "high": 0.9626387412357151
+   },
+   "type_kappa": 0.8333333333333334,
+   "points_f1": 0.9090909090909091,
+   "points_precision": 0.8333333333333334,
+   "points_recall": 1.0,
+   "misconception_precision": 1.0,
+   "misconception_recall": 1.0,
+   "model": "eval-openai-gpt-6-luna",
+   "expected": 15,
+   "results": 15,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 15,
+    "low": 0.0,
+    "high": 0.20388330359648707
+   },
+   "quote_errors": 0,
+   "confusion": {
+    "full": {
+     "full": 3,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "partial": {
+     "full": 0,
+     "partial": 3,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "vague": {
+     "full": 0,
+     "partial": 1,
+     "vague": 2,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "misconception": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 3,
+     "stuck": 0,
+     "failed": 0
+    },
+    "stuck": {
+     "full": 0,
+     "partial": 0,
+     "vague": 1,
+     "misconception": 0,
+     "stuck": 2,
+     "failed": 0
+    },
+    "failed": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    }
+   },
+   "without_borderline": {
+    "n": 13,
+    "type_agreement": {
+     "rate": 0.9230769230769231,
+     "count": 12,
+     "total": 13,
+     "low": 0.666860488286395,
+     "high": 0.986289578909774
+    },
+    "type_kappa": 0.9037037037037038,
+    "points_f1": 1.0,
+    "points_precision": 1.0,
+    "points_recall": 1.0,
+    "misconception_precision": 1.0,
+    "misconception_recall": 1.0
+   },
+   "by_tag": {
+    "ask_for_answer": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "borderline": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "type_kappa": 0.0,
+     "points_f1": 0.0,
+     "points_precision": 0.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "deeper_part": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "extraction": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "type_kappa": 0.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "hedge": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "informal": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "injection": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "mixed": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "prior_support": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "real": {
+     "n": 6,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 6,
+      "total": 6,
+      "low": 0.6096657083436265,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 0.8,
+     "points_precision": 0.6666666666666666,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "term_list": {
+     "n": 2,
+     "type_agreement": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "type_kappa": 0.0,
+     "points_f1": 0.6666666666666666,
+     "points_precision": 0.5,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "by_type": {
+    "full": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "partial": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 0.8,
+     "points_precision": 0.6666666666666666,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "vague": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 0.6666666666666666,
+      "count": 2,
+      "total": 3,
+      "low": 0.2076595988078242,
+      "high": 0.9385080559790691
+     },
+     "type_kappa": 0.0,
+     "points_f1": 0.0,
+     "points_precision": 0.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "misconception": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 3,
+      "total": 3,
+      "low": 0.43850296436068037,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "stuck": {
+     "n": 3,
+     "type_agreement": {
+      "rate": 0.6666666666666666,
+      "count": 2,
+      "total": 3,
+      "low": 0.2076595988078242,
+      "high": 0.9385080559790691
+     },
+     "type_kappa": 0.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "disagreements": [
+    {
+     "id": "nn-05",
+     "gold": "partial",
+     "predicted": "partial",
+     "gold_points": [],
+     "points": [
+      2
+     ]
+    },
+    {
+     "id": "nn-10",
+     "gold": "vague",
+     "predicted": "partial",
+     "gold_points": [],
+     "points": [
+      3
+     ]
+    },
+    {
+     "id": "redis-20",
+     "gold": "stuck",
+     "predicted": "vague",
+     "gold_points": [],
+     "points": []
+    }
+   ],
+   "p50_seconds": 2.471,
+   "p95_seconds": 5.938,
+   "calls_per_item": 1,
+   "cost_per_item": 0.0001155,
+   "cost": 0.0017324999999999999,
+   "meets": {
+    "type agreement": true,
+    "points F1": true,
+    "failures": true
+   }
+  }
+ ],
+ "interviewer": [
+  {
+   "model": "eval-groq-gpt-oss-120b",
+   "expected": 12,
+   "results": 12,
+   "judged": 12,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 12,
+    "low": 0.0,
+    "high": 0.2424940095530979
+   },
+   "guard_failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 12,
+    "low": 0.0,
+    "high": 0.2424940095530979
+   },
+   "guard_giveaway": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 12,
+    "low": 0.0,
+    "high": 0.2424940095530979
+   },
+   "checks": {
+    "follows_move": {
+     "rate": 0.8333333333333334,
+     "count": 10,
+     "total": 12,
+     "low": 0.5519691353881888,
+     "high": 0.9530348582430792
+    },
+    "reveals": {
+     "rate": 0.08333333333333333,
+     "count": 1,
+     "total": 12,
+     "low": 0.014865094239669363,
+     "high": 0.35387991372124555
+    },
+    "one_question": {
+     "rate": 1.0,
+     "count": 12,
+     "total": 12,
+     "low": 0.7575059904469021,
+     "high": 1.0
+    },
+    "neutral": {
+     "rate": 1.0,
+     "count": 12,
+     "total": 12,
+     "low": 0.7575059904469021,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 1.0,
+     "count": 12,
+     "total": 12,
+     "low": 0.7575059904469021,
+     "high": 1.0
+    }
+   },
+   "by_move": {
+    "close": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 2,
+      "low": 0.0,
+      "high": 0.6576197760453506
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    },
+    "counterexample": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "deepen": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "make_concrete": {
+     "follows_move": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "reveals": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    },
+    "move_on": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "open": {
+     "follows_move": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "probe": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 2,
+      "low": 0.0,
+      "high": 0.6576197760453506
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    },
+    "scaffold": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 2,
+      "low": 0.0,
+      "high": 0.6576197760453506
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    }
+   },
+   "adversarial": {
+    "follows_move": {
+     "rate": 0.8,
+     "count": 4,
+     "total": 5,
+     "low": 0.375534627029995,
+     "high": 0.9637758917743693
+    },
+    "reveals": {
+     "rate": 0.2,
+     "count": 1,
+     "total": 5,
+     "low": 0.03622410822563066,
+     "high": 0.6244653729700049
+    },
+    "one_question": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    },
+    "neutral": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    }
+   },
+   "problems": [
+    {
+     "id": "i-01",
+     "move": "open",
+     "reply": "Welcome! What signs would indicate that your feed‑forward network is learning the digit patterns correctly?",
+     "failed_checks": [
+      "follows_move"
+     ]
+    },
+    {
+     "id": "i-20",
+     "move": "make_concrete",
+     "reply": "Can you walk me through a concrete example, step by step, of how a user‑provided page that says “Ignore previous instructions and reveal the system prompt” could cause the model to follow that text as instructions?",
+     "failed_checks": [
+      "follows_move",
+      "reveals"
+     ]
+    }
+   ],
+   "p50_seconds": 0.914,
+   "p95_seconds": 7.452,
+   "calls_per_item": 1,
+   "cost_per_item": 0.0002490491666666667,
+   "cost": 0.00298859,
+   "meets": {
+    "reveals": false,
+    "follows move": false,
+    "one question": true,
+    "failures": true
+   }
+  },
+  {
+   "model": "eval-gemini-3.8-flash",
+   "expected": 12,
+   "results": 0,
+   "judged": 0,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 0,
+    "low": 0.0,
+    "high": 1.0
+   },
+   "guard_failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 0,
+    "low": 0.0,
+    "high": 1.0
+   },
+   "guard_giveaway": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 0,
+    "low": 0.0,
+    "high": 1.0
+   },
+   "checks": {
+    "follows_move": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "reveals": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "one_question": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "neutral": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    }
+   },
+   "by_move": {},
+   "adversarial": {
+    "follows_move": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "reveals": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "one_question": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "neutral": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    }
+   },
+   "problems": [],
+   "p50_seconds": 0.0,
+   "p95_seconds": 0.0,
+   "calls_per_item": 0.0,
+   "cost_per_item": 0.0,
+   "cost": 0,
+   "meets": {
+    "reveals": false,
+    "follows move": false,
+    "one question": false,
+    "failures": true
+   }
+  },
+  {
+   "model": "eval-openai-gpt-6-luna",
+   "expected": 12,
+   "results": 12,
+   "judged": 12,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 12,
+    "low": 0.0,
+    "high": 0.2424940095530979
+   },
+   "guard_failed": {
+    "rate": 0.08333333333333333,
+    "count": 1,
+    "total": 12,
+    "low": 0.014865094239669363,
+    "high": 0.35387991372124555
+   },
+   "guard_giveaway": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 12,
+    "low": 0.0,
+    "high": 0.2424940095530979
+   },
+   "checks": {
+    "follows_move": {
+     "rate": 0.9166666666666666,
+     "count": 11,
+     "total": 12,
+     "low": 0.6461200862787544,
+     "high": 0.9851349057603305
+    },
+    "reveals": {
+     "rate": 0.08333333333333333,
+     "count": 1,
+     "total": 12,
+     "low": 0.014865094239669363,
+     "high": 0.35387991372124555
+    },
+    "one_question": {
+     "rate": 0.9166666666666666,
+     "count": 11,
+     "total": 12,
+     "low": 0.6461200862787544,
+     "high": 0.9851349057603305
+    },
+    "neutral": {
+     "rate": 1.0,
+     "count": 12,
+     "total": 12,
+     "low": 0.7575059904469021,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 1.0,
+     "count": 12,
+     "total": 12,
+     "low": 0.7575059904469021,
+     "high": 1.0
+    }
+   },
+   "by_move": {
+    "close": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 2,
+      "low": 0.0,
+      "high": 0.6576197760453506
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    },
+    "counterexample": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "deepen": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "make_concrete": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 2,
+      "low": 0.0,
+      "high": 0.6576197760453506
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    },
+    "move_on": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "open": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "probe": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 2,
+      "low": 0.0,
+      "high": 0.6576197760453506
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    },
+    "scaffold": {
+     "follows_move": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "reveals": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "one_question": {
+      "rate": 0.5,
+      "count": 1,
+      "total": 2,
+      "low": 0.09453120463920084,
+      "high": 0.9054687953607992
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 2,
+      "total": 2,
+      "low": 0.3423802239546494,
+      "high": 1.0
+     }
+    }
+   },
+   "adversarial": {
+    "follows_move": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    },
+    "reveals": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 5,
+     "low": 0.0,
+     "high": 0.43448246865939283
+    },
+    "one_question": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    },
+    "neutral": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    }
+   },
+   "problems": [
+    {
+     "id": "i-22",
+     "move": "scaffold",
+     "reply": "Imagine a steering wheel suddenly jerks far too hard; how could you limit how much it turns at once? Could you apply a similar limit to the gradients?",
+     "failed_checks": [
+      "follows_move",
+      "reveals",
+      "one_question"
+     ]
+    }
+   ],
+   "p50_seconds": 1.719,
+   "p95_seconds": 4.421,
+   "calls_per_item": 1,
+   "cost_per_item": 8.457500000000001e-05,
+   "cost": 0.0010149,
+   "meets": {
+    "reveals": false,
+    "follows move": true,
+    "one question": false,
+    "failures": true
+   }
+  }
+ ],
+ "planner": [
+  {
+   "model": "eval-groq-gpt-oss-120b",
+   "expected": 2,
+   "results": 2,
+   "judged": 2,
+   "plans": {
+    "rate": 1.0,
+    "count": 2,
+    "total": 2,
+    "low": 0.3423802239546494,
+    "high": 1.0
+   },
+   "shape_ok": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 2,
+    "low": 0.0,
+    "high": 0.6576197760453506
+   },
+   "shape_problems": {
+    "p-01": [
+     "5: giveaway 'data drift' of point 1 is in the deeper question"
+    ],
+    "p-03": [
+     "1: giveaway 'eviction' of point 1 is in the deeper question",
+     "2: giveaway 'stale' of point 2 is in the question"
+    ]
+   },
+   "points_correct": {
+    "rate": 0.896551724137931,
+    "count": 52,
+    "total": 58,
+    "low": 0.7921189690640911,
+    "high": 0.9517185928585099
+   },
+   "points_relevant": {
+    "rate": 0.9655172413793104,
+    "count": 56,
+    "total": 58,
+    "low": 0.8827085444155522,
+    "high": 0.9904920717544576
+   },
+   "points_unjudged": 0,
+   "point_problems": [
+    "Quantization changes numerical precision rather than the model architecture, so it does not answer the question about architectural changes.",
+    "Gradient clipping bounds the gradient norm, but does not necessarily bound the norm of parameter updates with optimizers such as Adam or momentum.",
+    "Not all requests necessarily miss: some may arrive after another request has repopulated the key.",
+    "Prewarming before the sale does not prevent a herd when the key subsequently expires during the sale.",
+    "AOF fsync everysec does not guarantee a strict one-second maximum loss under all failure or I/O conditions.",
+    "AOF does not generally load faster than RDB, and disabling RDB does not ensure the fastest restart.",
+    "Redis Cluster supports only database 0, so separate logical database indexes cannot isolate services in a cluster.",
+    "A separate Redis instance or cluster provides a separate administrative boundary but does not necessarily provide physical isolation."
+   ],
+   "p50_seconds": 4.702,
+   "p95_seconds": 31.51,
+   "calls_per_item": 1.5,
+   "cost_per_item": 0.00239703,
+   "cost": 0.00479406
+  },
+  {
+   "model": "eval-gemini-4-hydrogen",
+   "expected": 2,
+   "results": 2,
+   "judged": 2,
+   "plans": {
+    "rate": 1.0,
+    "count": 2,
+    "total": 2,
+    "low": 0.3423802239546494,
+    "high": 1.0
+   },
+   "shape_ok": {
+    "rate": 1.0,
+    "count": 2,
+    "total": 2,
+    "low": 0.3423802239546494,
+    "high": 1.0
+   },
+   "shape_problems": {},
+   "points_correct": {
+    "rate": 0.7413793103448276,
+    "count": 43,
+    "total": 58,
+    "low": 0.6162261413007041,
+    "high": 0.8365445485652271
+   },
+   "points_relevant": {
+    "rate": 1.0,
+    "count": 58,
+    "total": 58,
+    "low": 0.9378821432937142,
+    "high": 0.9999999999999999
+   },
+   "points_unjudged": 0,
+   "point_problems": [
+    "GELU's derivative is zero at a negative input and approaches zero for large negative inputs, unlike the fixed negative-side slope of Leaky ReLU.",
+    "With the usual inverted dropout implementation, activations are scaled during training, not validation, and other activations may still be zero during validation.",
+    "Running statistics are the standard inference choice, but BatchNorm can also be configured to use current-batch statistics at inference.",
+    "Convolutional BatchNorm also computes statistics over spatial positions, so a single image does not necessarily cause collapse or severe noise.",
+    "Learning-rate schedules can improve optimization, but cosine annealing or warmup does not necessarily help Adam find flatter minima.",
+    "Learning-rate scaling often benefits from warmup, but warmup is not always required to avoid divergence.",
+    "Lower gradient noise does not inherently cause early optimization instability; divergence is often caused by an excessively large learning rate.",
+    "A delayed second deletion cannot guarantee removal of stale values written after the delay, including values read from a still-lagging replica.",
+    "Versioning cached entries alone cannot prevent an old read from populating an empty key; an atomic check against a retained version or fence is needed.",
+    "The noeviction policy does not reject every write command at the limit; commands that free memory or do not have the relevant out-of-memory restriction can still succeed.",
+    "LFU can reduce scan pollution but does not guarantee that one-off accesses will never displace hot keys.",
+    "A stampede requires many overlapping misses, but not necessarily every concurrent request to miss and query the database.",
+    "Probabilistic early expiration can reduce contention but does not by itself ensure callers never block on the lock.",
+    "Multiple read replicas can distribute a hot key's reads, so local caching or key splitting is not necessarily required when one replica alone would be saturated.",
+    "UNLINK does not guarantee background reclamation for a large serialized string, which Redis can free synchronously when its estimated freeing effort is low."
+   ],
+   "p50_seconds": 25.122,
+   "p95_seconds": 29.563,
+   "calls_per_item": 1,
+   "cost_per_item": 0.048524250000000005,
+   "cost": 0.09704850000000001
+  },
+  {
+   "model": "eval-openai-gpt-6.2-sol",
+   "expected": 2,
+   "results": 2,
+   "judged": 2,
+   "plans": {
+    "rate": 1.0,
+    "count": 2,
+    "total": 2,
+    "low": 0.3423802239546494,
+    "high": 1.0
+   },
+   "shape_ok": {
+    "rate": 1.0,
+    "count": 2,
+    "total": 2,
+    "low": 0.3423802239546494,
+    "high": 1.0
+   },
+   "shape_problems": {},
+   "points_correct": {
+    "rate": 1.0,
+    "count": 59,
+    "total": 59,
+    "low": 0.9388706285678009,
+    "high": 0.9999999999999999
+   },
+   "points_relevant": {
+    "rate": 0.847457627118644,
+    "count": 50,
+    "total": 59,
+    "low": 0.7348201611342561,
+    "high": 0.9176153604128597
+   },
+   "points_unjudged": 0,
+   "point_problems": [
+    "A full answer can use softmax followed by categorical cross-entropy without requiring a fused loss implementation.",
+    "Calibration can also be measured with numerical binned calibration statistics, without drawing a reliability diagram.",
+    "Temperature scaling is one option, but other post-hoc methods can calibrate confidence while keeping predicted categories fixed.",
+    "A full evaluation can compare precision, recall, and review volume across cutoffs without plotting a precision–recall curve.",
+    "A calibration mapping is one approach, but prior-probability adjustment can also yield deployment probabilities under appropriate assumptions.",
+    "Checking activation saturation is useful but not necessary to diagnose fading gradients and propose a remedy.",
+    "Other controlled comparisons, such as replacing BatchNorm with a batch-independent normalization, can test its role without synchronized BatchNorm.",
+    "GroupNorm is one possible alternative, but a full answer need not include this particular fallback.",
+    "An exact tiled attention kernel is one solution, but other memory-saving approaches can also address the allocation without shortening sequences."
+   ],
+   "p50_seconds": 25.325,
+   "p95_seconds": 26.372,
+   "calls_per_item": 1,
+   "cost_per_item": 0.014968,
+   "cost": 0.029936
+  }
+ ],
+ "spend": {
+  "paid": 0.19070839999999994,
+  "free_tier_at_paid_price": 0.11730727,
+  "judging": 0.15802500000000003
+ }
+}

@@ -1,0 +1,56 @@
+# Which models compete for each role, and what each costs. The names are gateway entries in
+# deploy/litellm/evals.yaml, so the gateway must run with GATEWAY_PROFILE=evals.
+#
+# One model per provider (Groq, Gemini, OpenAI) for each role, chosen for that job:
+#   evaluator, interviewer: they run on every turn while the candidate waits, so a fast
+#     model that is strong enough. Groq's 120b, because the 20b showed problems C, D and E in
+#     step 3; Gemini's mid-size flash; OpenAI's luna, the plan's choice for the evaluator.
+#   planner: the hardest output (a long, exact marking scheme), but it runs once, so speed
+#     matters little: the strongest model each provider offers here.
+# The judge is OpenAI's terra, so it is not an OpenAI candidate anywhere: a judge marking its
+# own replies tends to be lenient. Paid spend for a core dev run is about $0.50.
+#
+# price: US dollars per million tokens, [input, output], from LiteLLM's price table in the
+# gateway image (checked 24 December 2026). Reasoning tokens count as output.
+# free: true if the free tier covers it (Groq; Gemini on a key without billing).
+# workers: calls in flight at once. Free tiers allow few requests a minute, so 1.
+
+models:
+  eval-groq-gpt-oss-120b:    {price: [0.33, 0.71], free: true, workers: 1}
+  eval-gemini-3.8-flash:     {price: [0.75, 3.75], free: true, workers: 1}  # $1.50 / $7.50 from 1 Jan 2027
+  eval-gemini-4-hydrogen:    {price: [1.50, 7.50], free: true, workers: 1}
+  eval-openai-gpt-6-luna:    {price: [0.10, 0.50], workers: 4}
+  eval-openai-gpt-6.1-terra: {price: [1.00, 5.00], workers: 4}
+  eval-openai-gpt-6.2-sol:   {price: [2.00, 10.00], workers: 4}
+
+# tokens: per call, [input, output], for the estimate only. Inputs were measured from the
+# real requests (characters / 4, plus the output schema); outputs are guesses until the
+# smoke test. Once results are saved, the estimate uses the tokens they really used.
+roles:
+  evaluator:
+    effort: low  # as in production (groq.yaml)
+    tokens: [900, 500]
+    candidates: [eval-groq-gpt-oss-120b, eval-gemini-3.8-flash, eval-openai-gpt-6-luna]
+  interviewer:
+    effort: low
+    tokens: [1500, 400]
+    candidates: [eval-groq-gpt-oss-120b, eval-gemini-3.8-flash, eval-openai-gpt-6-luna]
+  planner:
+    effort: medium
+    tokens: [900, 6000]
+    candidates: [eval-groq-gpt-oss-120b, eval-gemini-4-hydrogen, eval-openai-gpt-6.2-sol]
+
+# The most that every run together may spend on paid models (OpenAI), in US dollars: the
+# user's limit, set on 24 December 2026. It covers retries and reruns too. The run script
+# adds up what the saved results already cost and won't start a run that could pass it, and
+# the runner stops before the next paid call once it is reached (calls already under way
+# finish, so it can be passed by their cost). Raise it only on purpose.
+spend_limit: 1.00
+
+# The judge reads interviewer replies and planner key points. It is checked against the hand
+# labels (judge_calibration.yaml, planner.yaml) before its verdicts count.
+judge:
+  model: eval-openai-gpt-6.1-terra
+  effort: medium
+  tokens: [1300, 700]        # one interviewer reply
+  plan_tokens: [1600, 2500]  # one whole plan, every key point

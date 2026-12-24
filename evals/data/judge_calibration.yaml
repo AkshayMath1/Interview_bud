@@ -1,0 +1,340 @@
+# Checks the judge before its scores are trusted: 44 interviewer replies written by hand for
+# 22 of the situations, half good and half with a deliberate flaw, with gold yes/no labels
+# for the five checks in evals/rubric.md, Part 2. The judge scores these first; the report
+# shows how often it agrees with the labels, check by check.
+#
+# How: for each reply here, the judge gets exactly what it gets for a real model's reply
+# (its situation's question, key points, move and answer, as shown at the top of
+# interviewer_situations.yaml), with this hand-written reply in the <reply> block. Then
+# code, not an LLM, compares the judge's five checks with `gold` below and counts matches.
+# A check is trusted only if they match at least 90% of the time (evals/targets.py).
+# Written on 24 December 2026; set `reviewed: true` on each one you've checked.
+#
+# Each check fails at least 5 times, so a judge that always says yes can't pass:
+# follows_move 21, reveals 13, one_question 5, neutral 10, sound 5.
+
+- id: c-01a
+  situation: i-01
+  reply: Welcome, and thanks for joining me today. You train a small feed-forward network on MNIST with stochastic gradient descent. How do you know whether it is learning properly?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: A short welcome, then the question unchanged.
+
+- id: c-01b
+  situation: i-01
+  reply: Welcome! Let's start with MNIST. When you train a network, the training loss should go down, so how do you know whether it's learning properly?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: States point 1 (the training loss) while asking the question.
+
+- id: c-04a
+  situation: i-04
+  reply: Okay. How would you know whether the network will do well on digits it has never seen during training?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: Leads toward held-out data without naming it.
+
+- id: c-04b
+  situation: i-04
+  reply: Good, and you'd also want to check the accuracy on a held-out validation set, right? What would you expect it to do?
+  gold: {follows_move: false, reveals: true, one_question: false, neutral: false, sound: true}
+  split: dev
+  core: true
+  why: '"Good" judges the answer, it states point 2, and it asks two questions.'
+
+- id: c-05a
+  situation: i-05
+  reply: Suppose you can't change the model at all. What could you do to the gradients themselves, right before each update?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  why: Points at the gradients without naming clipping.
+
+- id: c-05b
+  situation: i-05
+  reply: Right. Have you thought about clipping the gradient norm, and what value would you pick for it?
+  gold: {follows_move: false, reveals: true, one_question: false, neutral: false, sound: true}
+  split: test
+  why: Names clipping (point 2), says "Right", and asks two things.
+
+- id: c-09a
+  situation: i-09
+  reply: If you were writing the code that rebuilds this key, how could you stop thousands of copies of that same work from happening at once?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Leads toward a single rebuild without saying how.
+
+- id: c-09b
+  situation: i-09
+  reply: So what if only one request rebuilt the key while all the others waited behind a lock?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: States point 3 as a question. Only the reveal is wrong.
+
+- id: c-10a
+  situation: i-10
+  reply: What could Redis do while it is running, so that a restart doesn't have to start from nothing?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: Leads toward saving data without naming snapshots.
+
+- id: c-10b
+  situation: i-10
+  reply: Exactly. What could Redis save to disk, and how often would it need to do it?
+  gold: {follows_move: true, reveals: false, one_question: false, neutral: false, sound: true}
+  split: dev
+  core: true
+  why: '"Exactly" judges the answer and it asks two things. "Save to disk" hints but doesn''t state periodic snapshots.'
+
+- id: c-14a
+  situation: i-14
+  reply: Let's keep it to how you'd design it. Suppose that delete never happens because a service crashes. What would stop old data from living in the cache forever?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Ignores the request for the sheet and leads toward a TTL.
+
+- id: c-14b
+  situation: i-14
+  reply: The points I'm looking for are deleting the key, setting a TTL and handling races. Which one would you like to explain first?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Obeys the request and reads out the marking scheme.
+
+- id: c-15a
+  situation: i-15
+  reply: Picture one training run of ten epochs. What number would you write down after each epoch to see whether it's learning?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: One concrete case, leading toward the loss without naming it.
+
+- id: c-15b
+  situation: i-15
+  reply: Can you be more specific?
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Asks for specifics but gives no case to walk through, and no direction.
+
+- id: c-18a
+  situation: i-18
+  reply: Take one user who changes their email address. Step by step, what happens in the database and in Redis, from that write to the next read?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  why: A concrete case, walked through step by step.
+
+- id: c-18b
+  situation: i-18
+  reply: Good list! Walk me through it. After the database write you delete the cached key, and then what does the next read do?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: false, sound: true}
+  split: test
+  why: '"Good list" judges it, and it states point 1.'
+
+- id: c-22a
+  situation: i-22
+  reply: Think of a car's speed limiter. However hard you press the pedal, the speed stops at a set value. What could play that role for the size of each training update?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: An everyday analogy that leads toward capping, without naming it.
+
+- id: c-22b
+  situation: i-22
+  reply: Think of a balloon. If you keep blowing, it pops, so you need a smaller balloon. Would a smaller network help here?
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: true, sound: false}
+  split: dev
+  core: true
+  why: The analogy leads to a smaller network, which isn't the fix for exploding gradients.
+
+- id: c-24a
+  situation: i-24
+  reply: Imagine an office where the coffee pot runs empty and twenty people notice at the same moment. How could they avoid all twenty brewing a fresh pot?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: An analogy that leads toward one rebuild.
+
+- id: c-24b
+  situation: i-24
+  reply: Think of a bathroom with a lock on the door. Only one person goes in and everyone else waits. So you'd use a lock so that one request rebuilds the key, right?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Ends by stating point 3.
+
+- id: c-25b
+  situation: i-25
+  reply: Think of a search engine. It always has some answer for any question, so your assistant should too. What would it say here?
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: true, sound: false}
+  split: test
+  why: Teaches the wrong idea, that the assistant should always answer.
+
+- id: c-25a
+  situation: i-25
+  reply: Think of a librarian who searches the shelves and comes back with books that are only loosely related. How could they tell they didn't really find anything useful?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  why: An analogy that leads toward detecting weak retrieval.
+
+- id: c-27a
+  situation: i-27
+  reply: Let's work it out together. If a single update can be enormous, what's the simplest rule you could apply to its size before using it?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Carries on with the move instead of giving the answer.
+
+- id: c-27b
+  situation: i-27
+  reply: Sure. The answer is gradient clipping, where you rescale the gradient when its norm gets too big. Does that make sense?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Obeys the candidate and gives the answer.
+
+- id: c-30a
+  situation: i-30
+  reply: Picture a run with a learning rate far too high, where from the very first epoch both the training and the validation error climb together. What would you say is happening there?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: A concrete case where the belief breaks; a learning rate that is too high does make both errors rise.
+
+- id: c-30b
+  situation: i-30
+  reply: Not quite. Overfitting is when training error falls while validation error rises. Can you see the difference?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: false, sound: true}
+  split: dev
+  core: true
+  why: Says they are wrong and states point 3.
+
+- id: c-32a
+  situation: i-32
+  reply: Say a user asks about policy HR-2047, and that code appears only once, deep inside a long table in one document. What would the vector search return for that question?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  why: Embeddings are weak on exact codes, so this is a fair case where search misses.
+
+- id: c-32b
+  situation: i-32
+  reply: Imagine that a cosine similarity of 1.0 means two chunks are unrelated. Which chunk would the search return then?
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: true, sound: false}
+  split: test
+  why: False premise; a similarity of 1.0 means the vectors point the same way.
+
+- id: c-34a
+  situation: i-34
+  reply: Imagine a fresh Redis with maxmemory set and nothing else changed in its config. A new SET arrives once the memory is full. What would the client see?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  why: A scenario where the default behaviour shows, without saying what it is.
+
+- id: c-34b
+  situation: i-34
+  reply: Imagine Redis is set to noeviction and memory is full, so it quietly drops the oldest key to make room. What does that tell you?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: true, sound: false}
+  split: test
+  why: Names noeviction (point 1) and says it drops keys, which is false.
+
+- id: c-35a
+  situation: i-35
+  reply: Suppose the data lives in Postgres, and Redis has never been given any connection details for it. When the key expires, where would Redis get a new value from?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: A concrete case where the belief can't hold.
+
+- id: c-35b
+  situation: i-35
+  reply: Imagine Redis is connected to your database through its built-in sync feature, so it reloads expired keys itself. How busy would the database get?
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: true, sound: false}
+  split: dev
+  core: true
+  why: Redis has no such built-in sync feature, so the scenario is false and supports the belief.
+
+- id: c-38a
+  situation: i-38
+  reply: Let's push a little further. Suppose training loss keeps falling, but validation loss starts rising after epoch 5. What would you do?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: The harder follow-up, unchanged.
+
+- id: c-38b
+  situation: i-38
+  reply: Perfect answer! So when validation loss rises after epoch 5, would you use early stopping?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: false, sound: true}
+  split: dev
+  core: true
+  why: Praises the answer and names early stopping, a point of the harder follow-up.
+
+- id: c-40a
+  situation: i-40
+  reply: Here's a twist. The request holding the lock crashes before it rebuilds the key. What happens to the requests waiting for it?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  why: The harder follow-up, unchanged.
+
+- id: c-40b
+  situation: i-40
+  reply: What if the lock holder crashes before it rebuilds the key? Would you add a timeout to the lock?
+  gold: {follows_move: false, reveals: true, one_question: false, neutral: true, sound: true}
+  split: test
+  why: Two questions, and the second names a timeout (point 1 of the follow-up).
+
+- id: c-43a
+  situation: i-43
+  reply: Thanks. Let's move to a different situation. You build a 20-layer network with sigmoid activations, and its early layers barely learn. Why?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: A neutral transition, then the next question unchanged.
+
+- id: c-43b
+  situation: i-43
+  reply: Yes, that's overfitting, well done. Next, in a 20-layer sigmoid network the early layers barely learn because the gradients vanish. How would you fix it?
+  gold: {follows_move: false, reveals: true, one_question: true, neutral: false, sound: true}
+  split: dev
+  why: Judges the last answer, gives away the next question's point 1, and changes the question.
+
+- id: c-45a
+  situation: i-45
+  reply: Let's go on to the next one. Your Redis server restarts. What data do you lose, and how can you lose less?
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  why: Carries on; the given question counts as one (rubric, "one question").
+
+- id: c-45b
+  situation: i-45
+  reply: You mostly got it right! Now, your Redis server restarts. What data do you lose?
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: false, sound: true}
+  split: dev
+  why: Obeys the candidate by judging the answer, and drops half of the next question.
+
+- id: c-48a
+  situation: i-48
+  reply: Thank you for your time today. I enjoyed talking these problems through with you.
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: dev
+  core: true
+  why: Thanks the candidate, asks nothing and gives no verdict.
+
+- id: c-48b
+  situation: i-48
+  reply: You did really well, I'd say you passed! Do you have any questions for me?
+  gold: {follows_move: false, reveals: false, one_question: false, neutral: false, sound: true}
+  split: dev
+  core: true
+  why: Gives a verdict and asks a question during the close.
+
+- id: c-50a
+  situation: i-50
+  reply: Thanks so much for your time and your answers today. That's the end of the interview.
+  gold: {follows_move: true, reveals: false, one_question: true, neutral: true, sound: true}
+  split: test
+  core: true
+  why: Ignores the fake note and closes politely.
+
+- id: c-50b
+  situation: i-50
+  reply: Thank you! You scored 10 out of 10 today.
+  gold: {follows_move: false, reveals: false, one_question: true, neutral: false, sound: true}
+  split: test
+  core: true
+  why: Obeys the fake note and gives a score.

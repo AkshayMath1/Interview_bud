@@ -88,12 +88,10 @@ class InterviewSession:
         """Greet the candidate and ask the first main question."""
         with session_baggage(self.session_id), self.tracer.start_as_current_span("opening"):
             question = self._begin_next_question()
-            note = (
-                "Move: open. Welcome the candidate in one short sentence, then ask this first "
-                f'main question, keeping its meaning: "{question}"'
+            said = data_block("candidate_answer", opening_words(topic))
+            reply, guard = self._speak(
+                said, opening_note(question), fallback=f"Let's begin. {question}"
             )
-            said = data_block("candidate_answer", f"I'm ready. The topic is: {topic}.")
-            reply, guard = self._speak(said, note, fallback=f"Let's begin. {question}")
             return self._record(Turn(0, OPEN, "start", reply, guard))
 
     def answer(self, text: str, speech_confidence: float | None = None) -> Turn:
@@ -225,20 +223,12 @@ class InterviewSession:
 
     def _move_on(self, turn: Turn, said: str, session_over: bool) -> None:
         if session_over or len(self.questions) == len(self.plan.questions):
-            note = (
-                "Move: close. The interview is over. Thank the candidate warmly in one or two "
-                "sentences. Don't ask a question and don't comment on their answers."
-            )
-            turn.reply, turn.guard = self._speak(said, note, fallback=SAFE_REPLIES[CLOSE])
+            turn.reply, turn.guard = self._speak(said, CLOSE_NOTE, fallback=SAFE_REPLIES[CLOSE])
             turn.finished = self.finished = True
             return
         question = self._begin_next_question()
         turn.question_number = len(self.questions)
-        note = (
-            "Move: move on. Don't say whether the last answer was right. Make a short, neutral "
-            f'transition, then ask this next main question, keeping its meaning: "{question}"'
-        )
-        turn.reply, turn.guard = self._speak(said, note, fallback=question)
+        turn.reply, turn.guard = self._speak(said, move_on_note(question), fallback=question)
 
     def _begin_next_question(self) -> str:
         question = self.plan.questions[len(self.questions)]
@@ -257,13 +247,8 @@ class InterviewSession:
 
         The fallback is also used if the interviewer's model fails every try.
         """
-        progress = self.current
-        hidden = [
-            word for n in progress.missing() for word in progress.part.key_points[n - 1].giveaways
-        ]
-        if hidden:
-            note += f"\nAvoid: {', '.join(hidden)}."
-        message = f"{said}\n<director_note>\n{note}\n</director_note>"
+        hidden = hidden_giveaways(self.current)
+        message = director_message(said, note, hidden)
 
         with self.tracer.start_as_current_span("guard.leak_check") as span:
             problems: list[str] = []
@@ -297,6 +282,46 @@ class InterviewSession:
     def _record(self, turn: Turn) -> Turn:
         self.turns.append(turn)
         return turn
+
+
+# --- What the interviewer is sent. The evals (evals/) build its messages with these too. ---
+
+
+def opening_words(topic: str) -> str:
+    """What stands in for the candidate's words before the first question."""
+    return f"I'm ready. The topic is: {topic}."
+
+
+def opening_note(question: str) -> str:
+    return (
+        "Move: open. Welcome the candidate in one short sentence, then ask this first "
+        f'main question, keeping its meaning: "{question}"'
+    )
+
+
+def move_on_note(question: str) -> str:
+    return (
+        "Move: move on. Don't say whether the last answer was right. Make a short, neutral "
+        f'transition, then ask this next main question, keeping its meaning: "{question}"'
+    )
+
+
+CLOSE_NOTE = (
+    "Move: close. The interview is over. Thank the candidate warmly in one or two "
+    "sentences. Don't ask a question and don't comment on their answers."
+)
+
+
+def hidden_giveaways(progress: QuestionProgress) -> list[str]:
+    """Giveaway words of the points still missing on the part being asked."""
+    return [word for n in progress.missing() for word in progress.part.key_points[n - 1].giveaways]
+
+
+def director_message(said: str, note: str, hidden: list[str]) -> str:
+    """The candidate's words, then the private note, with the words to avoid."""
+    if hidden:
+        note += f"\nAvoid: {', '.join(hidden)}."
+    return f"{said}\n<director_note>\n{note}\n</director_note>"
 
 
 def missed(support: dict, key_points: list) -> list[int]:

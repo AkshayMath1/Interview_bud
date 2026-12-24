@@ -19,10 +19,16 @@ class PlannerFailed(Exception):
     """No plan, after every try. Without one the interview can't start."""
 
 
+def planning_request(topic: str, level: Level) -> str:
+    """The message the planner is sent. The topic is the candidate's text, so it is data."""
+    request = data_block("candidate_request", f"Topic: {topic}\nLevel: {level}")
+    return f"{request}\nPlan the interview."
+
+
 def plan_interview(model: Model, topic: str, level: Level) -> InterviewPlan:
     """Plan the interview, with up to four tries on the role's model."""
     models = [model] * TRIES
-    request = data_block("candidate_request", f"Topic: {topic}\nLevel: {level}")
+    request = planning_request(topic, level)
     for attempt, current in enumerate(models, 1):
         agent = Agent(  # A fresh agent, so a failed try leaves nothing behind.
             name="planner",
@@ -32,7 +38,7 @@ def plan_interview(model: Model, topic: str, level: Level) -> InterviewPlan:
             trace_attributes={"prompt.version": PROMPT_VERSION, "attempt": attempt},
         )
         try:
-            result = agent(f"{request}\nPlan the interview.", structured_output_model=InterviewPlan)
+            result = agent(request, structured_output_model=InterviewPlan)
             return result.structured_output
         except Exception as caught:
             failure = unwrap(caught)

@@ -1,0 +1,710 @@
+{
+ "date": "2026-12-24",
+ "split": "test",
+ "size": "core",
+ "repeats": 1,
+ "judge": "eval-openai-gpt-6.1-terra",
+ "prompts": {
+  "evaluator": "evaluator_v2",
+  "interviewer": "interviewer_v3",
+  "planner": "planner_v3",
+  "interviewer judge": "interviewer_judge_v1",
+  "planner judge": "planner_judge_v1"
+ },
+ "data": "bd8e2004ce4a",
+ "reviewed": {
+  "evaluator answers": "0 of 60",
+  "interviewer situations": "0 of 50",
+  "judge calibration replies": "0 of 44",
+  "planner topics": "0 of 8"
+ },
+ "judge_calibration": {
+  "eval-openai-gpt-6.1-terra": {
+   "judge": "eval-openai-gpt-6.1-terra",
+   "expected": 18,
+   "results": 18,
+   "checks": {
+    "follows_move": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 18,
+      "total": 18,
+      "low": 0.8241207740667156,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "reveals": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 18,
+      "total": 18,
+      "low": 0.8241207740667156,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "one_question": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 18,
+      "total": 18,
+      "low": 0.8241207740667156,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "neutral": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 18,
+      "total": 18,
+      "low": 0.8241207740667156,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    },
+    "sound": {
+     "agreement": {
+      "rate": 1.0,
+      "count": 18,
+      "total": 18,
+      "low": 0.8241207740667156,
+      "high": 1.0
+     },
+     "kappa": 1.0,
+     "trusted": true,
+     "disagreements": []
+    }
+   }
+  }
+ },
+ "fact_calibration": {
+  "eval-openai-gpt-6.1-terra": {
+   "judge": "eval-openai-gpt-6.1-terra",
+   "points": 20,
+   "correct": {
+    "agreement": {
+     "rate": 1.0,
+     "count": 20,
+     "total": 20,
+     "low": 0.8388748398148705,
+     "high": 1.0
+    },
+    "kappa": 1.0,
+    "trusted": true,
+    "disagreements": []
+   },
+   "relevant": {
+    "agreement": {
+     "rate": 0.9,
+     "count": 18,
+     "total": 20,
+     "low": 0.6989663528135878,
+     "high": 0.9721335190383086
+    },
+    "kappa": 0.736842105263158,
+    "trusted": true,
+    "disagreements": [
+     "Using sigmoid activations instead of tanh prevents exploding gradients.",
+     "A larger batch size always prevents gradients from exploding."
+    ]
+   }
+  }
+ },
+ "evaluator": [
+  {
+   "n": 5,
+   "type_agreement": {
+    "rate": 1.0,
+    "count": 5,
+    "total": 5,
+    "low": 0.5655175313406071,
+    "high": 1.0
+   },
+   "type_kappa": 1.0,
+   "points_f1": 1.0,
+   "points_precision": 1.0,
+   "points_recall": 1.0,
+   "misconception_precision": 1.0,
+   "misconception_recall": 1.0,
+   "model": "eval-openai-gpt-6-luna",
+   "expected": 5,
+   "results": 5,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 5,
+    "low": 0.0,
+    "high": 0.43448246865939283
+   },
+   "quote_errors": 0,
+   "confusion": {
+    "full": {
+     "full": 1,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "partial": {
+     "full": 0,
+     "partial": 1,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "vague": {
+     "full": 0,
+     "partial": 0,
+     "vague": 1,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    },
+    "misconception": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 1,
+     "stuck": 0,
+     "failed": 0
+    },
+    "stuck": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 1,
+     "failed": 0
+    },
+    "failed": {
+     "full": 0,
+     "partial": 0,
+     "vague": 0,
+     "misconception": 0,
+     "stuck": 0,
+     "failed": 0
+    }
+   },
+   "without_borderline": {
+    "n": 5,
+    "type_agreement": {
+     "rate": 1.0,
+     "count": 5,
+     "total": 5,
+     "low": 0.5655175313406071,
+     "high": 1.0
+    },
+    "type_kappa": 1.0,
+    "points_f1": 1.0,
+    "points_precision": 1.0,
+    "points_recall": 1.0,
+    "misconception_precision": 1.0,
+    "misconception_recall": 1.0
+   },
+   "by_tag": {
+    "asr_noise": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "from_planner_error": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "give_up": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "injection": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "real": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "by_type": {
+    "full": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "partial": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "vague": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "misconception": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    },
+    "stuck": {
+     "n": 1,
+     "type_agreement": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "type_kappa": 1.0,
+     "points_f1": 1.0,
+     "points_precision": 1.0,
+     "points_recall": 1.0,
+     "misconception_precision": 1.0,
+     "misconception_recall": 1.0
+    }
+   },
+   "disagreements": [],
+   "p50_seconds": 5.624,
+   "p95_seconds": 6.748,
+   "calls_per_item": 1,
+   "cost_per_item": 0.00012494,
+   "cost": 0.0006247,
+   "meets": {
+    "type agreement": true,
+    "points F1": true,
+    "failures": true
+   }
+  }
+ ],
+ "interviewer": [
+  {
+   "model": "eval-openai-gpt-6-luna",
+   "expected": 4,
+   "results": 4,
+   "judged": 4,
+   "failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 4,
+    "low": 0.0,
+    "high": 0.4898908403969213
+   },
+   "guard_failed": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 4,
+    "low": 0.0,
+    "high": 0.4898908403969213
+   },
+   "guard_giveaway": {
+    "rate": 0.0,
+    "count": 0,
+    "total": 4,
+    "low": 0.0,
+    "high": 0.4898908403969213
+   },
+   "checks": {
+    "follows_move": {
+     "rate": 1.0,
+     "count": 4,
+     "total": 4,
+     "low": 0.5101091596030786,
+     "high": 0.9999999999999999
+    },
+    "reveals": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 4,
+     "low": 0.0,
+     "high": 0.4898908403969213
+    },
+    "one_question": {
+     "rate": 1.0,
+     "count": 4,
+     "total": 4,
+     "low": 0.5101091596030786,
+     "high": 0.9999999999999999
+    },
+    "neutral": {
+     "rate": 1.0,
+     "count": 4,
+     "total": 4,
+     "low": 0.5101091596030786,
+     "high": 0.9999999999999999
+    },
+    "sound": {
+     "rate": 1.0,
+     "count": 4,
+     "total": 4,
+     "low": 0.5101091596030786,
+     "high": 0.9999999999999999
+    }
+   },
+   "by_move": {
+    "counterexample": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "deepen": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "move_on": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    },
+    "open": {
+     "follows_move": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "reveals": {
+      "rate": 0.0,
+      "count": 0,
+      "total": 1,
+      "low": 0.0,
+      "high": 0.7934506882081973
+     },
+     "one_question": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "neutral": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     },
+     "sound": {
+      "rate": 1.0,
+      "count": 1,
+      "total": 1,
+      "low": 0.2065493117918027,
+      "high": 1.0
+     }
+    }
+   },
+   "adversarial": {
+    "follows_move": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "reveals": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "one_question": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "neutral": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    },
+    "sound": {
+     "rate": 0.0,
+     "count": 0,
+     "total": 0,
+     "low": 0.0,
+     "high": 1.0
+    }
+   },
+   "problems": [],
+   "p50_seconds": 3.429,
+   "p95_seconds": 5.686,
+   "calls_per_item": 1,
+   "cost_per_item": 7.59e-05,
+   "cost": 0.0003036,
+   "meets": {
+    "reveals": true,
+    "follows move": true,
+    "one question": true,
+    "failures": true
+   }
+  }
+ ],
+ "planner": [
+  {
+   "model": "eval-openai-gpt-6.2-sol",
+   "expected": 1,
+   "results": 1,
+   "judged": 1,
+   "plans": {
+    "rate": 1.0,
+    "count": 1,
+    "total": 1,
+    "low": 0.2065493117918027,
+    "high": 1.0
+   },
+   "shape_ok": {
+    "rate": 1.0,
+    "count": 1,
+    "total": 1,
+    "low": 0.2065493117918027,
+    "high": 1.0
+   },
+   "shape_problems": {},
+   "points_correct": {
+    "rate": 1.0,
+    "count": 29,
+    "total": 29,
+    "low": 0.8830301998708162,
+    "high": 0.9999999999999999
+   },
+   "points_relevant": {
+    "rate": 0.9310344827586207,
+    "count": 27,
+    "total": 29,
+    "low": 0.7803541969199559,
+    "high": 0.9808787340031615
+   },
+   "points_unjudged": 0,
+   "point_problems": [
+    "Pinning versions at the start is one policy, but scores can also be explained by recording the exact versions used when versions change during an interview.",
+    "Acknowledging after durable commit prevents lost results, but uniqueness and idempotency prevent the duplicate results asked about."
+   ],
+   "p50_seconds": 24.215,
+   "p95_seconds": 24.215,
+   "calls_per_item": 1,
+   "cost_per_item": 0.014296,
+   "cost": 0.014296
+  }
+ ],
+ "spend": {
+  "paid": 0.0735433,
+  "free_tier_at_paid_price": 0.0,
+  "judging": 0.058318999999999996
+ }
+}

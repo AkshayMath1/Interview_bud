@@ -9,7 +9,7 @@ from strands.models import Model
 
 from core.agents import load_prompt, models_to_try, unwrap, worth_another_try
 
-PROMPT_VERSION = "interviewer_v3"
+PROMPT_VERSION = "interviewer_v4"
 
 
 class InterviewerFailed(Exception):

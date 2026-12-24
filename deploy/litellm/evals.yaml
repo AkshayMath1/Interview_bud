@@ -1,0 +1,128 @@
+# Evals profile: the same roles as the groq profile, so the app still works, plus every model
+# the evals compare (step 4). Start it with GATEWAY_PROFILE=evals, then docker compose up -d.
+#
+# Candidates are named eval-<provider>-<model>, and they have NO fallback. An eval must
+# measure the model it names: if Groq runs out of requests and the local model answers
+# instead, the results describe the wrong model. Here the call fails, and the run stops for
+# that model and can be resumed later.
+#
+# Prices: LiteLLM's own price table, checked inside this image (v1.114.2) on 24 December 2026.
+# Model names: developers.openai.com/api/docs/models and aistudio.google.com/docs/models,
+# read the same day. Reasoning effort is set per request by the eval runner (evals/candidates.yaml),
+# so one entry serves every role.
+
+x-ollama: &ollama
+  model: ollama_chat/qwen3.5:4b
+  api_base: os.environ/OLLAMA_API_BASE
+  reasoning_effort: none
+  keep_alive: 30m
+  num_ctx: 16384 # Room for a whole plan and a long interview. Ollama's default is smaller,
+  # and it drops what doesn't fit without saying so.
+  timeout: 180
+
+model_list:
+  # --- The app's roles: as in groq.yaml ---
+  - model_name: planner
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: medium
+      timeout: 60
+      max_budget: 0.05
+      budget_duration: 1d
+  - model_name: evaluator
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: low
+      timeout: 20
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: interviewer
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: low
+      timeout: 20
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: judge
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: medium
+      timeout: 60
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: curator
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+      reasoning_effort: low
+      timeout: 30
+      max_budget: 0.01
+      budget_duration: 1d
+  - model_name: local-backup
+    litellm_params: *ollama
+
+  # --- Eval candidates: no fallback, each with its own daily budget in US dollars ---
+  # Daily budgets, in US dollars at paid prices. OpenAI's add up to $1.00 a day (luna 0.05,
+  # sol 0.30, terra 0.65), the user's total limit: core dev and test together need about
+  # $0.67. The total over all days is capped by spend_limit in evals/candidates.yaml. The gateway counts Groq and Gemini at
+  # paid prices too, though their free tiers charge nothing; their budgets only stop a runaway
+  # loop. The gateway keeps spend in memory, so a restart starts every budget from zero again.
+  - model_name: eval-groq-gpt-oss-120b # $0.33 / $0.71 (free tier: 100 requests a day, separately)
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+      timeout: 120
+      max_budget: 0.20
+      budget_duration: 1d
+  - model_name: eval-openai-gpt-6-luna # $0.10 / $0.50: evaluator and interviewer candidate
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 60
+      max_budget: 0.05
+      budget_duration: 1d
+  - model_name: eval-openai-gpt-6.1-terra # $1.00 / $5.00: the judge
+    litellm_params:
+      model: openai/gpt-6.1-terra
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 90
+      max_budget: 0.65
+      budget_duration: 1d
+  - model_name: eval-openai-gpt-6.2-sol # $2.00 / $10.00: planner candidate
+    litellm_params:
+      model: openai/gpt-6.2-sol
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 180
+      max_budget: 0.30
+      budget_duration: 1d
+  - model_name: eval-gemini-3.8-flash # $0.75 / $3.75 until 31 Dec 2026, then $1.50 / $7.50
+    litellm_params:
+      model: gemini/gemini-3.8-flash
+      api_key: os.environ/GEMINI_API_KEY
+      timeout: 90
+      max_budget: 0.30
+      budget_duration: 1d
+  - model_name: eval-gemini-4-hydrogen # $1.50 / $7.50: planner candidate
+    litellm_params:
+      model: gemini/gemini-4-hydrogen
+      api_key: os.environ/GEMINI_API_KEY
+      timeout: 180
+      max_budget: 0.30
+      budget_duration: 1d
+
+router_settings:
+  fallbacks: # The app's roles only. Eval candidates must never fall back (see the top).
+    - planner: [local-backup]
+    - evaluator: [local-backup]
+    - interviewer: [local-backup]
+    - judge: [local-backup]
+    - curator: [local-backup]
+
+litellm_settings:
+  num_retries: 1
+  callbacks: [langfuse_otel]
+  drop_params: true
