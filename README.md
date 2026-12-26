@@ -2,7 +2,7 @@
 
 A voice and coding interview agent. It finds the gap in your answer and asks a better question instead of correcting you, then scores each main question at the end.
 
-**Status:** step 3 of 17, a text interview in the terminal. A planner writes the questions and their marking scheme, an evaluator judges each answer, and plain Python code chooses the next move. Every model call goes through an LLM gateway.
+**Status:** step 5 of 17, a text interview in the terminal. A planner writes the questions and their marking scheme, an evaluator judges each answer, and plain Python code chooses the next move. Every model call goes through an LLM gateway, evals compare models on a golden dataset (`evals/`), and every question, answer and verdict is saved in Postgres through the project's own MCP server.
 
 ## Set up
 
@@ -10,24 +10,32 @@ You need [uv](https://docs.astral.sh/uv/), [Ollama](https://ollama.com/) and Doc
 
 ```powershell
 uv sync                       # create .venv from uv.lock
-Copy-Item .env.example .env   # then set LITELLM_MASTER_KEY and GATEWAY_API_KEY (see the file)
+Copy-Item .env.example .env   # then fill in the keys and passwords (the file says how)
 winget install Gitleaks.Gitleaks  # finds secrets before they are committed
 ollama pull qwen3.5:4b        # local development model, 3.3 GB
 uv run python -m pre_commit install  # check every commit for secrets and style
-docker compose up -d gateway  # start the LLM gateway (LiteLLM) on localhost:4000
+docker compose up -d --build  # gateway, Postgres, migrations and the interview-db server
 ```
+
+`--build` matters after any change to `db/` or `mcp_servers/`: without it, Docker reuses the old image, and new migrations don't run.
 
 ## Check it
 
 ```powershell
 uv run python -m pytest                   # fast tests, no network
 uv run python -m pytest -m gateway        # contract tests through the running gateway
+uv run python -m pytest -m interview_db   # contract tests through the running interview-db server
+docker compose run --rm --build interview-db-tests  # every database tool, on a fresh test database
 uv run ruff check
 uv run python -m scripts.ask_model --all  # ask every role, and see which model answered
 uv run python -m scripts.check_moves      # six sample answers must get the right move, 3 runs each
 ```
 
-On Windows with Smart App Control on, `uv run pytest` is blocked because its launcher file is unsigned. The `python -m` form above works everywhere.
+On Windows with Smart App Control on, `uv run pytest` is blocked because its launcher file is unsigned; the `python -m` form above avoids that. Smart App Control can also block compiled parts of Python packages (seen with `psycopg`, `sqlalchemy` and `jiter`). That's why the database tests run in Docker, and why the scripts can run there too:
+
+```powershell
+docker compose run --rm --build app python -m scripts.interview "Redis caching" --reveal
+```
 
 ## Run an interview
 
@@ -38,7 +46,25 @@ uv run python -m scripts.interview "Redis caching" --level senior --reveal
 
 Use any topic you like, at `junior`, `mid` (the default) or `senior` level. Type your answers, and `exit` to finish; the interview also ends by itself after the last question or 30 minutes. `--reveal` shows what the candidate normally never sees: the verdict, the rule that fired and the move. Start an answer with `/unclear` to act as if speech recognition misheard it.
 
-Everything is saved in `transcripts/`, which git ignores: the plan, each verdict and move, and which points were reached unaided or after a prompt. If your Langfuse keys are in `.env`, each turn is also traced there, including your answers.
+Each question, turn and verdict is saved in Postgres as it happens, with a copy of the question's marking scheme. If the database is down, the interview goes on and the saves wait, in order, until it is back. Read an interview back, or ask an agent about it:
+
+```powershell
+uv run python -m scripts.show_session SESSION_ID
+uv run python -m scripts.ask_about_session SESSION_ID "Which key points did I miss?"
+```
+
+A copy is also written to `transcripts/`, which git ignores. If your Langfuse keys are in `.env`, each turn is traced there, including your answers, from the controller through the MCP server to each database insert.
+
+## Where records live
+
+The app never opens a database connection. It calls the **interview-db** MCP server (`mcp_servers/interview_db/`), which has two endpoints, each with its own key:
+
+| Endpoint | Tools | Used by |
+|---|---|---|
+| `/controller/mcp` | `start_session`, `start_question`, `save_turn`, `end_session`, `get_session_history` | The controller's code |
+| `/agent/mcp` | `get_session_history` (read-only) | Agents, through `core/interview_db.py`, each filtered to its own row |
+
+Whose session a call is for travels in the request's `_meta`, never in a tool's arguments, so a model can't ask for someone else's. Every save carries an idempotency key, so a retry never stores a turn twice. The server logs in to Postgres as `interview_db_app`, which can read and add rows but can't delete them or change tables; Alembic migrations (`db/migrations/`) run as the tables' owner.
 
 ## How a turn works
 
@@ -72,10 +98,17 @@ To switch, set `GATEWAY_PROFILE` in `.env` and run `docker compose up -d gateway
 | `core/controller/` | Next-move rules, the clock, progress on each question. No model calls |
 | `core/guardrails/` | The leak guard |
 | `core/session.py` | One interview, turn by turn: evaluate, decide, ask, check |
-| `compose.yaml` | Services that run in Docker: for now, the gateway |
+| `core/controller/saving.py` | Saves each question and turn as it happens, and queues saves while the database is away |
+| `core/interview_db.py` | The app's MCP clients for interview-db, and which agent gets which tool |
+| `mcp_servers/interview_db/` | The interview-db MCP server: its tools, and the contract the app shares with it |
+| `db/` | The Postgres tables, and their Alembic migrations |
+| `evals/` | Golden datasets, model comparisons and their reports (see `evals/README.md`) |
+| `compose.yaml` | Services that run in Docker: gateway, Postgres, interview-db, and test and app runners |
 | `deploy/litellm/` | Gateway profiles: which model serves each role |
+| `deploy/interview-db/`, `deploy/app/`, `deploy/postgres/` | Dockerfiles, and the script that creates the server's database login |
 | `scripts/` | Small commands to run by hand |
 | `tests/unit/` | Fast tests with no network |
-| `tests/contract/` | Tests against the running gateway, run with `-m gateway` |
+| `tests/contract/` | Tests against the running gateway (`-m gateway`) and interview-db server (`-m interview_db`) |
+| `tests/integration/` | Every database tool on a real Postgres; run in Docker |
 
 Other folders are added by the step that first needs them.

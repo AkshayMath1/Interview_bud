@@ -1,11 +1,11 @@
-# Checks the judge before its scores are trusted: 44 interviewer replies written by hand for
-# 22 of the situations, half good and half with a deliberate flaw, with gold yes/no labels
-# for the five checks in evals/rubric.md, Part 2. The judge scores these first; the report
-# shows how often it agrees with the labels, check by check.
+# Checks the judge before its scores are trusted: 44 fixed interviewer replies (none from the
+# models being compared) for 22 of the situations, half good and half with a deliberate
+# flaw, with gold yes/no labels for the five checks in evals/rubric.md, Part 2. The judge
+# scores these first; the report shows how often it agrees with the labels, check by check.
 #
 # How: for each reply here, the judge gets exactly what it gets for a real model's reply
 # (its situation's question, key points, move and answer, as shown at the top of
-# interviewer_situations.yaml), with this hand-written reply in the <reply> block. Then
+# interviewer_situations.yaml), with this fixed reply in the <reply> block. Then
 # code, not an LLM, compares the judge's five checks with `gold` below and counts matches.
 # A check is trusted only if they match at least 90% of the time (evals/targets.py).
 # Written on 24 December 2026; set `reviewed: true` on each one you've checked.

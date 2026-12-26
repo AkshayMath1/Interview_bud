@@ -67,7 +67,7 @@ The gateway's daily budgets (section 2) are a second, separate stop.
 | `data/questions.yaml` | 12 interview questions with their marking schemes. |
 | `data/evaluator_answers.yaml` | 60 answers, 12 of each type, with the right verdict. |
 | `data/interviewer_situations.yaml` | 50 moments in an interview, with the move to make. |
-| `data/judge_calibration.yaml` | 44 hand-written interviewer replies with yes/no labels, to check the judge. |
+| `data/judge_calibration.yaml` | 44 fixed interviewer replies with yes/no labels, to check the judge. |
 | `data/planner.yaml` | 8 topics to plan, and key points with known true/false labels. |
 | `candidates.yaml` | Which models compete for each role, their prices, the judge. |
 | `prompts/` | The judges' prompts. |

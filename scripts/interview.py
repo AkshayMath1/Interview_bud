@@ -10,6 +10,7 @@ Start an answer with /unclear to act as if speech recognition misheard it (voice
 
 import argparse
 import json
+import logging
 import sys
 from collections.abc import Callable
 from datetime import datetime
@@ -18,9 +19,16 @@ from uuid import uuid4
 
 import openai
 from opentelemetry import trace
-from strands.types.exceptions import ModelThrottledException, StructuredOutputException
+from strands.types.exceptions import (
+    MCPClientInitializationError,
+    ModelThrottledException,
+    StructuredOutputException,
+)
 
+from core import interview_db
 from core.agents import evaluator, interviewer, planner
+from core.controller import Clock
+from core.controller.saving import SavedInterview
 from core.models import create_backup_model, create_model
 from core.schemas import Level
 from core.session import InterviewSession, Turn
@@ -31,6 +39,9 @@ TRANSCRIPTS = Path("transcripts")
 EXIT_WORDS = {"exit", "quit"}
 UNCLEAR = "/unclear"
 UNCLEAR_CONFIDENCE = 0.48  # What a misheard answer might score, below the 0.70 limit.
+# At the end, how long to wait for saves still queued while the database was away. The
+# transcript file has the whole interview either way.
+FINAL_SAVE_WAIT_SECONDS = 30
 PROMPT_VERSIONS = {
     "planner": planner.PROMPT_VERSION,
     "evaluator": evaluator.PROMPT_VERSION,
@@ -67,19 +78,23 @@ def run_interview(
     topic: str,
     read_answer: Callable[[], str],
     show: Callable[[Turn], None],
-) -> None:
-    """Ask the first question, then answer by answer, until the session ends or they leave."""
+) -> bool:
+    """Ask the first question, then answer by answer, until the session ends or they leave.
+
+    Returns True if the interview finished, False if the candidate left.
+    """
     show(session.start(topic))
     while not session.finished:
         try:
             typed = read_answer().strip()
         except (EOFError, KeyboardInterrupt):
-            return
+            return False
         if typed.lower() in EXIT_WORDS:
-            return
+            return False
         if typed:
             print("(thinking about your answer...)", flush=True)
             show(session.answer(*split_unclear(typed)))
+    return True
 
 
 def describe(turn: Turn) -> str:
@@ -122,15 +137,24 @@ def gateway_down(settings: Settings) -> str:
     )
 
 
+def database_down(settings: Settings) -> str:
+    return (
+        f"The interview database isn't answering at {settings.interview_db_url}. "
+        "Start it with: docker compose up -d"
+    )
+
+
 def start_session(
-    settings: Settings, topic: str, level: Level, session_id: str
+    settings: Settings, topic: str, level: Level, session_id: str, store: SavedInterview
 ) -> InterviewSession:
-    """Plan the interview, then set up the agents that run it."""
+    """Plan the interview, record the session, then set up the agents that run it."""
+    clock = Clock()
     with (
         session_baggage(session_id),
         trace.get_tracer("interview-bud").start_as_current_span("planning"),
     ):
         plan = planner.plan_interview(create_model(settings, "planner"), topic, level)
+        store.start(topic, level, PROMPT_VERSIONS, clock.session_seconds)
     backup = create_backup_model(settings)  # For the interviewer and evaluator, not the planner.
     evaluator_model = create_model(settings, "evaluator")
     return InterviewSession(
@@ -138,7 +162,26 @@ def start_session(
         interviewer.Interviewer(create_model(settings, "interviewer"), backup),
         lambda item: evaluator.evaluate_answer(evaluator_model, item, backup),
         session_id,
+        clock=clock,
+        store=store,
     )
+
+
+def report_saving(store: SavedInterview, session_id: str) -> None:
+    """Wait for the last saves, then say whether everything reached the database."""
+    if store.waiting:
+        print("(saving the last turns...)", flush=True)
+    left = store.close(FINAL_SAVE_WAIT_SECONDS)
+    if left:
+        print(
+            f"{left} saves didn't reach the interview database. The transcript file has the "
+            "whole interview.",
+            file=sys.stderr,
+        )
+    for refusal in store.refused:
+        print(f"Not saved: {refusal}", file=sys.stderr)
+    if not left and not store.refused:
+        print(f"Saved. See it with: uv run python -m scripts.show_session {session_id}")
 
 
 def main() -> int:
@@ -146,6 +189,9 @@ def main() -> int:
         stream.reconfigure(encoding="utf-8")  # Windows consoles may not default to UTF-8.
 
     args = parse_args(sys.argv[1:])
+    # While the database is down, Strands logs a full traceback for every save that fails.
+    # Saving already reports each one in a line, so keep the candidate's screen readable.
+    logging.getLogger("strands.tools.mcp.mcp_client").setLevel(logging.CRITICAL)
     settings = get_settings()
     telemetry = setup_tracing(settings)
     session_id = str(uuid4())
@@ -154,25 +200,41 @@ def main() -> int:
     except (EOFError, KeyboardInterrupt):
         return 0
 
+    # Connect to the database first: an interview that can't be saved isn't started.
+    try:
+        database = interview_db.controller_client(settings).start()
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
+    except MCPClientInitializationError:
+        print(database_down(settings), file=sys.stderr)
+        return 1
+    store = SavedInterview(interview_db.ToolCaller(database, session_id))
+
     session = None
     exit_code = 0
     try:
         print("Planning your interview (the first call can take a minute)...", flush=True)
-        session = start_session(settings, topic, args.level, session_id)
+        session = start_session(settings, topic, args.level, session_id, store)
         print(f"Tracing: {'on' if telemetry else 'off'}. Type 'exit' to finish.")
-        run_interview(session, topic, read_from_terminal, printer(args.reveal))
+        if not run_interview(session, topic, read_from_terminal, printer(args.reveal)):
+            store.end("left", "candidate left")
     except openai.APIConnectionError:
         print(f"\n{gateway_down(settings)}", file=sys.stderr)
+        store.end("failed", "gateway down")
         exit_code = 1
     except planner.PlannerFailed as error:
         print(f"\nCouldn't plan the interview: {error}", file=sys.stderr)
         exit_code = 1
     except (openai.OpenAIError, ModelThrottledException, StructuredOutputException) as error:
         print(f"\nThe model call failed: {error}", file=sys.stderr)
+        store.end("failed", "model call failed")
         exit_code = 1
     finally:
         if session:
             print(f"\nTranscript: {save_transcript(session)}")
+            report_saving(store, session_id)
+        database.stop(None, None, None)
         if telemetry:
             telemetry.tracer_provider.shutdown()  # Sends any traces still waiting.
             print(f"Langfuse session: {session_id}")

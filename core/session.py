@@ -5,6 +5,7 @@ else: the clock, the question list and the next move. The candidate sees only th
 interviewer's checked reply.
 """
 
+import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from typing import Any
@@ -16,6 +17,7 @@ from core.agents.evaluator import AnswerToCheck, EvaluatorFailed
 from core.agents.interviewer import Interviewer, InterviewerFailed
 from core.controller import Clock, Move, QuestionProgress, Situation, decide
 from core.controller.moves import MIN_SPEECH_CONFIDENCE
+from core.controller.saving import InterviewStore, NoStore
 from core.guardrails import find_problems
 from core.schemas import InterviewPlan, TurnVerdict
 from core.tracing import session_baggage
@@ -45,8 +47,12 @@ class Turn:
     speech_confidence: float | None = None
     verdict: TurnVerdict | None = None
     accepted_points: list[int] = field(default_factory=list)
+    accepted_support: dict[int, str] = field(default_factory=dict)  # Point → unaided or prompted.
+    verdict_ms: int | None = None  # How long the evaluator took.
+    judged_part: str | None = None  # main or deeper: which part's key points the verdict used.
     target_point: int | None = None
-    question_number: int = 1
+    answer_for: int | None = None  # The main question the answer was for. None on the opening.
+    question_number: int = 1  # The main question the reply is about.
     finished: bool = False
 
     def to_dict(self) -> dict[str, Any]:
@@ -64,6 +70,7 @@ class InterviewSession:
         session_id: str,
         clock: Clock | None = None,
         tracer: trace.Tracer | None = None,
+        store: InterviewStore | None = None,
     ) -> None:
         self.plan = plan
         self.interviewer = interviewer
@@ -71,6 +78,7 @@ class InterviewSession:
         self.session_id = session_id
         self.clock = clock or Clock()
         self.tracer = tracer or trace.get_tracer("interview-bud")
+        self.store = store or NoStore()  # Told about each question and turn as it happens.
         self.questions: list[QuestionProgress] = []
         self.turns: list[Turn] = []
         self.heard = ""  # The main question and the answers to it, so far.
@@ -104,12 +112,15 @@ class InterviewSession:
             self.tracer.start_as_current_span(f"turn {number}") as span,
         ):
             progress = self.current
+            answer_for = len(self.questions)
+            judged_part = "deeper" if progress.deepened else "main"
             heard_clearly = speech_confidence is None or speech_confidence >= MIN_SPEECH_CONFIDENCE
-            verdict, accepted = None, []
+            verdict, accepted, support, verdict_ms = None, [], {}, None
             if heard_clearly:  # A transcript that can't be trusted is never judged.
                 self.heard += f"\n{text}"
                 to_judge = f"{self.unjudged}\n{text}".strip()
                 try:
+                    asked_at = time.perf_counter()
                     verdict = self.evaluate(
                         AnswerToCheck(  # The part being asked: main or deeper question.
                             progress.part,
@@ -118,9 +129,11 @@ class InterviewSession:
                             to_judge,
                         )
                     )
+                    verdict_ms = round((time.perf_counter() - asked_at) * 1000)
                     accepted = progress.record(
                         verdict, text, self.unjudged, self.unjudged_follow_ups
                     )
+                    support = {point: progress.part_support[point] for point in accepted}
                     self.unjudged = ""
                 except EvaluatorFailed as error:
                     # Keep the interview going without a verdict; the trace shows why.
@@ -140,7 +153,11 @@ class InterviewSession:
                 speech_confidence=speech_confidence,
                 verdict=verdict,
                 accepted_points=accepted,
-                question_number=len(self.questions),
+                accepted_support=support,
+                verdict_ms=verdict_ms,
+                judged_part=judged_part if verdict else None,
+                answer_for=answer_for,
+                question_number=answer_for,
             )
             said = data_block("candidate_answer", text)
             if rule.move is Move.MOVE_ON:
@@ -240,6 +257,7 @@ class InterviewSession:
         )
         self.heard = question.question
         self.unjudged = ""
+        self.store.question_started(len(self.questions), question)
         return question.question
 
     def _speak(self, said: str, note: str, fallback: str) -> tuple[str, str]:
@@ -281,6 +299,7 @@ class InterviewSession:
 
     def _record(self, turn: Turn) -> Turn:
         self.turns.append(turn)
+        self.store.turn_taken(turn)  # Inside the turn's span, so the save joins its trace.
         return turn
 
 

@@ -93,7 +93,7 @@ class SituationItem(Strict):
 
 
 class CalibrationReply(Strict):
-    """A hand-written interviewer reply with gold labels, for checking the judge."""
+    """A fixed interviewer reply with gold labels, for checking the judge."""
 
     id: str
     situation: str

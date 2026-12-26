@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     gateway_url: str = "http://localhost:4000"
     gateway_api_key: SecretStr = SecretStr("")
 
+    # Interview records live behind the interview-db MCP server. Checked when first used,
+    # not here, so the evals and unit tests don't need them.
+    interview_db_url: str = "http://localhost:8100"
+    interview_db_controller_key: SecretStr = SecretStr("")
+    interview_db_agent_key: SecretStr = SecretStr("")
+
     # Tracing is off when both keys are empty.
     langfuse_public_key: str = ""
     langfuse_secret_key: SecretStr = SecretStr("")

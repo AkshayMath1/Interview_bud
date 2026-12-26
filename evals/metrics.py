@@ -1,6 +1,6 @@
 """The numbers in an eval report, as small pure functions. No model calls.
 
-Each is tested on tiny examples with answers worked out by hand
+Each is tested on tiny examples with answers worked out separately
 (tests/unit/test_eval_metrics.py), because a wrong metric silently picks the wrong model.
 """
 

@@ -1,6 +1,7 @@
 # The questions every evaluator and interviewer item refers to: 3 topics, 4 main questions
-# each, written by hand so the marking scheme is known to be right. Each has exactly 3 key
-# points (as planner_v3 writes them) and a harder follow-up with 2 or 3 points.
+# each, fixed rather than planner-written, so every model is judged against the same marking
+# scheme. Each has exactly 3 key points (as planner_v3 writes them) and a harder follow-up
+# with 2 or 3 points.
 # Giveaways: words that would reveal the point if the interviewer said them. None of them
 # appears in its own question (tests/unit/test_eval_datasets.py checks this).
 

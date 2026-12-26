@@ -1,5 +1,6 @@
-# Services that run in Docker. Start the gateway with: docker compose up -d gateway
+# Services that run in Docker. Start everything with: docker compose up -d
 # Values like ${OPENAI_API_KEY} come from the .env file next to this one.
+# Every published port is bound to 127.0.0.1: reachable from this computer only.
 name: interview-bud
 
 services:
@@ -28,3 +29,112 @@ services:
       timeout: 5s
       retries: 6
     restart: unless-stopped
+
+  postgres:
+    # pgvector's image is the official Postgres image with the vector extension added.
+    image: pgvector/pgvector:0.8.2-pg18
+    environment:
+      POSTGRES_DB: interview_bud
+      POSTGRES_USER: interview_bud_owner # Owns the tables. Only the migrations log in as it.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      INTERVIEW_DB_APP_PASSWORD: ${INTERVIEW_DB_APP_PASSWORD:?Set INTERVIEW_DB_APP_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432" # For you: psql or a database viewer. 5433, so a Postgres installed locally can keep 5432.
+    volumes:
+      - postgres-data:/var/lib/postgresql # Kept when containers are removed; deleted only by down -v.
+      - ./deploy/postgres/create-app-login.sh:/docker-entrypoint-initdb.d/create-app-login.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # Runs the migrations, then exits. interview-db starts only after it succeeds.
+  interview-db-migrate:
+    image: interview-bud/interview-db:local
+    build:
+      context: .
+      dockerfile: deploy/interview-db/Dockerfile
+      target: server
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      MIGRATION_DATABASE_URL: postgresql+psycopg://interview_bud_owner:${POSTGRES_PASSWORD}@postgres:5432/interview_bud
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  interview-db:
+    image: interview-bud/interview-db:local
+    build:
+      context: .
+      dockerfile: deploy/interview-db/Dockerfile
+      target: server
+    ports:
+      - "127.0.0.1:8100:8100"
+    environment:
+      # Its own login: read and write rows, nothing more.
+      DATABASE_URL: postgresql+psycopg://interview_db_app:${INTERVIEW_DB_APP_PASSWORD}@postgres:5432/interview_bud
+      INTERVIEW_DB_CONTROLLER_KEY: ${INTERVIEW_DB_CONTROLLER_KEY:?Set INTERVIEW_DB_CONTROLLER_KEY in .env}
+      INTERVIEW_DB_AGENT_KEY: ${INTERVIEW_DB_AGENT_KEY:?Set INTERVIEW_DB_AGENT_KEY in .env}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      interview-db-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
+
+  # The database tests, on Linux, against a fresh test database in the same Postgres.
+  # Run with: docker compose run --rm --build interview-db-tests
+  interview-db-tests:
+    profiles: ["tests"] # Not started by a plain docker compose up.
+    image: interview-bud/interview-db-tests:local
+    build:
+      context: .
+      dockerfile: deploy/interview-db/Dockerfile
+      target: tests
+    environment:
+      # The owner makes and migrates the test database; the tools then run as the server's login.
+      TEST_OWNER_URL: postgresql+psycopg://interview_bud_owner:${POSTGRES_PASSWORD}@postgres:5432
+      TEST_APP_URL: postgresql+psycopg://interview_db_app:${INTERVIEW_DB_APP_PASSWORD}@postgres:5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Optional: the app's scripts on Linux, beside the services. Run with:
+  #   docker compose run --rm app python -m scripts.interview "Redis caching"
+  app:
+    profiles: ["tools"] # Not started by a plain docker compose up.
+    image: interview-bud/app:local
+    build:
+      context: .
+      dockerfile: deploy/app/Dockerfile
+    environment:
+      # Only what the app needs. Provider keys stay in the gateway.
+      GATEWAY_URL: http://gateway:4000
+      GATEWAY_API_KEY: ${GATEWAY_API_KEY:?Set GATEWAY_API_KEY in .env}
+      INTERVIEW_DB_URL: http://interview-db:8100
+      INTERVIEW_DB_CONTROLLER_KEY: ${INTERVIEW_DB_CONTROLLER_KEY:?Set INTERVIEW_DB_CONTROLLER_KEY in .env}
+      INTERVIEW_DB_AGENT_KEY: ${INTERVIEW_DB_AGENT_KEY:?Set INTERVIEW_DB_AGENT_KEY in .env}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+    volumes:
+      - ./transcripts:/app/transcripts
+    depends_on:
+      gateway:
+        condition: service_healthy
+      interview-db:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
