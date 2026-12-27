@@ -2,7 +2,7 @@
 
 A voice and coding interview agent. It finds the gap in your answer and asks a better question instead of correcting you, then scores each main question at the end.
 
-**Status:** step 5 of 17, a text interview in the terminal. A planner writes the questions and their marking scheme, an evaluator judges each answer, and plain Python code chooses the next move. Every model call goes through an LLM gateway, evals compare models on a golden dataset (`evals/`), and every question, answer and verdict is saved in Postgres through the project's own MCP server.
+**Status:** step 6a of 17, a text interview in the terminal. A planner writes the questions and their marking scheme, an evaluator judges each answer, and plain Python code chooses the next move. Every model call goes through an LLM gateway, evals compare models on a golden dataset (`evals/`), and every question, answer and verdict is saved in Postgres through the project's own MCP server. Optionally (`GROUNDING=docs`), the planner first looks the topic up in seven trusted, pinned documentation sets and cites the passage behind each key point.
 
 ## Set up
 
@@ -14,7 +14,8 @@ Copy-Item .env.example .env   # then fill in the keys and passwords (the file sa
 winget install Gitleaks.Gitleaks  # finds secrets before they are committed
 ollama pull qwen3.5:4b        # local development model, 3.3 GB
 uv run python -m pre_commit install  # check every commit for secrets and style
-docker compose up -d --build  # gateway, Postgres, migrations and the interview-db server
+docker compose up -d --build  # gateway, Postgres, migrations, interview-db and knowledge servers
+docker compose run --rm knowledge-tools  # load the trusted docs once (about 12 minutes)
 ```
 
 `--build` matters after any change to `db/` or `mcp_servers/`: without it, Docker reuses the old image, and new migrations don't run.
@@ -66,6 +67,15 @@ The app never opens a database connection. It calls the **interview-db** MCP ser
 
 Whose session a call is for travels in the request's `_meta`, never in a tool's arguments, so a model can't ask for someone else's. Every save carries an idempotency key, so a retry never stores a turn twice. The server logs in to Postgres as `interview_db_app`, which can read and add rows but can't delete them or change tables; Alembic migrations (`db/migrations/`) run as the tables' owner.
 
+## Grounding in trusted docs (step 6a, optional)
+
+With `GROUNDING=docs`, the planner's code calls `search_docs` on the **knowledge** MCP server (`mcp_servers/knowledge/`) before planning. The server searches seven documentation sets, each pinned to a release and listed with its licence in `mcp_servers/knowledge/sources.yaml`: by meaning (bge-small embeddings in pgvector) and by keywords (Postgres full-text search), merges the two rankings, and reranks the result with a small cross-encoder. Passages that score below a cut-off are dropped; if none is left, the planner works from the model alone and the terminal says the questions aren't grounded. Each key point lists the ids of the passages it came from (`S1`, `S2`...), and the terminal lists their links. `GROUNDING=off` skips all of it. Known limit: the saved plan keeps those ids, but the passages they point to are not saved, so a session read back later can't be traced to its sources. Two evals measure it (see `evals/README.md`):
+
+```powershell
+docker compose run --rm --build knowledge-tools python -m evals.retrieval  # does search find the right section? free
+uv run python -m scripts.run_grounding_eval        # plan and cost only; add --run to run it (GATEWAY_PROFILE=evals)
+```
+
 ## How a turn works
 
 1. The **evaluator** checks the answer against the question's key points. Each point it claims needs a quote from the answer, and code checks that the quote is really there.
@@ -100,12 +110,14 @@ To switch, set `GATEWAY_PROFILE` in `.env` and run `docker compose up -d gateway
 | `core/session.py` | One interview, turn by turn: evaluate, decide, ask, check |
 | `core/controller/saving.py` | Saves each question and turn as it happens, and queues saves while the database is away |
 | `core/interview_db.py` | The app's MCP clients for interview-db, and which agent gets which tool |
+| `core/knowledge.py` | The app's client for the knowledge server: one search before planning |
 | `mcp_servers/interview_db/` | The interview-db MCP server: its tools, and the contract the app shares with it |
+| `mcp_servers/knowledge/` | The knowledge MCP server, its search, the docs loader, and the list of trusted sources |
 | `db/` | The Postgres tables, and their Alembic migrations |
 | `evals/` | Golden datasets, model comparisons and their reports (see `evals/README.md`) |
-| `compose.yaml` | Services that run in Docker: gateway, Postgres, interview-db, and test and app runners |
+| `compose.yaml` | Services that run in Docker: gateway, Postgres, interview-db, knowledge, and test, loader and app runners |
 | `deploy/litellm/` | Gateway profiles: which model serves each role |
-| `deploy/interview-db/`, `deploy/app/`, `deploy/postgres/` | Dockerfiles, and the script that creates the server's database login |
+| `deploy/interview-db/`, `deploy/knowledge/`, `deploy/app/`, `deploy/postgres/` | Dockerfiles, and the script that creates interview-db's database login (the knowledge server's read-only login is made by migration 0002) |
 | `scripts/` | Small commands to run by hand |
 | `tests/unit/` | Fast tests with no network |
 | `tests/contract/` | Tests against the running gateway (`-m gateway`) and interview-db server (`-m interview_db`) |

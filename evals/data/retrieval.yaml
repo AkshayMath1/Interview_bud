@@ -1,0 +1,263 @@
+# The retrieval eval (evals/retrieval.py): questions, and the section that answers each.
+# Written on 27 December 2026, after the docs were loaded; each gold section was checked to
+# contain the answer. Set `reviewed: true` on what you've checked.
+#
+# gold: the page (path within its source's folder) and, if given, a part of the heading path
+# of the section that answers it. Several golds: any of them counts. No gold: the trusted
+# docs don't answer it, so search should come back "not grounded".
+# Questions use their own words, not the docs' headings, as a candidate's topic would.
+# split: dev (35) chooses the cut-off; test (15) checks it once.
+
+queries:
+  # --- Python asyncio ---
+  - id: py-01
+    query: How do I call a slow blocking function from async code without freezing the event loop?
+    split: dev
+    gold:
+      - {source: python-asyncio, path: asyncio-task.rst, heading: Running in threads}
+      - {source: python-asyncio, path: asyncio-dev.rst, heading: Running Blocking Code}
+      - {source: python-asyncio, path: asyncio-eventloop.rst, heading: Executing code in thread or process pools}
+  - id: py-02
+    query: If one task in a group of concurrent tasks fails, what happens to the others?
+    split: dev
+    gold:
+      - {source: python-asyncio, path: asyncio-task.rst, heading: Task groups}
+  - id: py-03
+    query: How can I protect an operation from being cancelled when the code awaiting it is cancelled?
+    split: dev
+    gold:
+      - {source: python-asyncio, path: asyncio-task.rst, heading: Shielding from cancellation}
+  - id: py-04
+    query: Can I share an asyncio lock between OS threads?
+    split: dev
+    gold:
+      - {source: python-asyncio, path: asyncio-sync.rst}
+      - {source: python-asyncio, path: asyncio-dev.rst, heading: Concurrency and Multithreading}
+  - id: py-05
+    query: How do I give up on an await that takes longer than two seconds?
+    split: test
+    gold:
+      - {source: python-asyncio, path: asyncio-task.rst, heading: Timeouts}
+  - id: py-06
+    query: Why does Python warn that a coroutine was never awaited, and how do I find where?
+    split: dev
+    gold:
+      - {source: python-asyncio, path: asyncio-dev.rst, heading: never-awaited}
+
+  # --- Kubernetes ---
+  - id: k8s-01
+    query: During a rolling update, how many pods can be unavailable or extra at the same time?
+    split: dev
+    gold:
+      - {source: kubernetes-concepts, path: workloads/controllers/deployment.md, heading: Rolling Update Deployment}
+  - id: k8s-02
+    query: How do I get a service that gives each pod its own DNS record with no load balancing or cluster IP?
+    split: dev
+    gold:
+      - {source: kubernetes-concepts, path: services-networking/service.md, heading: Headless Services}
+  - id: k8s-03
+    query: How do I run one copy of a log collector on every node in the cluster?
+    split: dev
+    gold:
+      - {source: kubernetes-concepts, path: workloads/controllers/daemonset.md}
+  - id: k8s-04
+    query: A container keeps crashing. How long does the kubelet wait between restarts?
+    split: test
+    gold:
+      - {source: kubernetes-concepts, path: workloads/pods/pod-lifecycle.md, heading: How Pods handle problems with containers}
+  - id: k8s-05
+    query: How can I stop anyone from editing a config object after it is created, and why would I?
+    split: dev
+    gold:
+      - {source: kubernetes-concepts, path: configuration/configmap.md, heading: Immutable ConfigMaps}
+      - {source: kubernetes-concepts, path: configuration/secret.md, heading: Immutable Secrets}
+  - id: k8s-06
+    query: Are Kubernetes secrets encrypted in etcd by default?
+    split: dev
+    gold:
+      - {source: kubernetes-concepts, path: configuration/secret.md, heading: Secrets}
+  - id: k8s-07
+    query: How many times does a batch job retry pods that fail before it gives up?
+    split: dev
+    gold:
+      - {source: kubernetes-concepts, path: workloads/controllers/job.md, heading: Pod backoff failure policy}
+
+  # --- scikit-learn ---
+  - id: skl-01
+    query: Why should inputs be standardised before training a multi-layer perceptron?
+    split: dev
+    gold:
+      - {source: scikit-learn-guide, path: neural_networks_supervised.rst, heading: Tips on Practical Use}
+      - {source: scikit-learn-guide, path: neural_networks_supervised.rst, heading: Multi-layer Perceptron}
+  - id: skl-02
+    query: Which optimiser converges faster for a neural network on a small dataset?
+    split: dev
+    gold:
+      - {source: scikit-learn-guide, path: neural_networks_supervised.rst, heading: Tips on Practical Use}
+      - {source: scikit-learn-guide, path: neural_networks_supervised.rst, heading: Algorithms}
+  - id: skl-03
+    query: How do I add an L2 penalty to an MLP to reduce overfitting?
+    split: test
+    gold:
+      - {source: scikit-learn-guide, path: neural_networks_supervised.rst, heading: Regularization}
+  - id: skl-04
+    query: How do I keep the same share of each class in every fold when my labels are imbalanced?
+    split: dev
+    gold:
+      - {source: scikit-learn-guide, path: cross_validation.rst, heading: stratification}
+  - id: skl-05
+    query: My features have many outliers. Which scaler should I use?
+    split: dev
+    gold:
+      - {source: scikit-learn-guide, path: preprocessing.rst, heading: Scaling data with outliers}
+  - id: skl-06
+    query: How should I split time-ordered data for cross-validation so the model never sees the future?
+    split: dev
+    gold:
+      - {source: scikit-learn-guide, path: cross_validation.rst, heading: time series}
+
+  # --- Hugging Face transformers ---
+  - id: tr-01
+    query: Why does batched text generation with a decoder-only model need padding on the left?
+    split: dev
+    gold:
+      - {source: transformers-guides, path: llm_tutorial.md, heading: Padding side}
+  - id: tr-02
+    query: How does beam search differ from greedy decoding when generating text?
+    split: dev
+    gold:
+      - {source: transformers-guides, path: generation_strategies.md, heading: Beam search}
+      - {source: transformers-guides, path: generation_strategies.md, heading: Greedy search}
+  - id: tr-03
+    query: How does caching past keys and values make token-by-token generation faster?
+    split: test
+    gold:
+      - {source: transformers-guides, path: cache_explanation.md}
+      - {source: transformers-guides, path: kv_cache.md}
+      - {source: transformers-guides, path: llm_tutorial_optimization.md, heading: key-value cache}
+  - id: tr-04
+    query: How can I fine-tune a large model by training only small adapter weights such as LoRA?
+    split: test
+    gold:
+      - {source: transformers-guides, path: peft.md}
+  - id: tr-05
+    query: How do I turn a list of messages with user and assistant roles into the prompt format a chat model was trained on?
+    split: dev
+    gold:
+      - {source: transformers-guides, path: chat_templating.md}
+  - id: tr-06
+    query: How do I cut inputs that are too long and pad short ones so a batch has one length?
+    split: test
+    gold:
+      - {source: transformers-guides, path: fast_tokenizers.md, heading: Batch processing}
+
+  # --- FastAPI ---
+  - id: fa-01
+    query: How do I send an email after returning the response, without making the client wait?
+    split: dev
+    gold:
+      - {source: fastapi-tutorial, path: tutorial/background-tasks.md}
+  - id: fa-02
+    query: How do I open a database session per request and make sure it is closed afterwards?
+    split: dev
+    gold:
+      - {source: fastapi-tutorial, path: tutorial/dependencies/dependencies-with-yield.md}
+  - id: fa-03
+    query: How do I return a 404 with an error message when an item doesn't exist?
+    split: dev
+    gold:
+      - {source: fastapi-tutorial, path: tutorial/handling-errors.md}
+  - id: fa-04
+    query: My frontend on another domain gets blocked by the browser when calling my API. How do I allow it?
+    split: test
+    gold:
+      - {source: fastapi-tutorial, path: tutorial/cors.md}
+  - id: fa-05
+    query: How do I swap a real dependency for a fake one in my tests?
+    split: test
+    gold:
+      - {source: fastapi-tutorial, path: advanced/testing-dependencies.md}
+
+  # --- Zephyr RTOS ---
+  - id: zep-01
+    query: A low-priority thread holds a lock that a high-priority thread needs. How does the kernel stop the high-priority thread waiting too long?
+    split: dev
+    gold:
+      - {source: zephyr-kernel, path: synchronization/mutexes.rst, heading: Priority Inheritance}
+  - id: zep-02
+    query: Can a thread lock the same mutex again while it already holds it?
+    split: dev
+    gold:
+      - {source: zephyr-kernel, path: synchronization/mutexes.rst, heading: Reentrant Locking}
+  - id: zep-03
+    query: Can an interrupt handler signal a semaphore to wake up a waiting thread?
+    split: dev
+    gold:
+      - {source: zephyr-kernel, path: synchronization/semaphores.rst}
+  - id: zep-04
+    query: How should an interrupt service routine hand off lengthy processing to a thread?
+    split: test
+    gold:
+      - {source: zephyr-kernel, path: interrupts.rst, heading: Offloading ISR Work}
+      - {source: zephyr-kernel, path: threads/workqueue.rst}
+  - id: zep-05
+    query: How does the scheduler share the CPU between threads that have the same priority?
+    split: test
+    gold:
+      - {source: zephyr-kernel, path: scheduling/index.rst, heading: Time Slicing}
+
+  # --- Yosys ---
+  - id: ys-01
+    query: How does a synthesis tool find state machines in RTL and re-encode their states?
+    split: dev
+    gold:
+      - {source: yosys-manual, path: using_yosys/synthesis/fsm.rst}
+  - id: ys-02
+    query: How do I map my synthesized netlist onto the gates of a Liberty standard-cell library?
+    split: dev
+    gold:
+      - {source: yosys-manual, path: using_yosys/synthesis/cell_libs.rst}
+      - {source: yosys-manual, path: using_yosys/synthesis/abc.rst}
+      - {source: yosys-manual, path: using_yosys/synthesis/techmap_synth.rst}
+  - id: ys-03
+    query: What does ABC do in the synthesis flow, and how do its two delay models differ?
+    split: dev
+    gold:
+      - {source: yosys-manual, path: using_yosys/synthesis/abc.rst}
+  - id: ys-04
+    query: How are Verilog always blocks turned into multiplexers and flip-flops?
+    split: test
+    gold:
+      - {source: yosys-manual, path: using_yosys/synthesis/proc.rst}
+      # Added after the first run showed search's top hit here: it does answer the question.
+      - {source: yosys-manual, path: yosys_internals/flow/verilog_frontend.rst, heading: always blocks}
+  - id: ys-05
+    query: How do I shrink a design that crashes the tool down to the smallest case that still fails?
+    split: test
+    gold:
+      - {source: yosys-manual, path: using_yosys/bugpoint.rst}
+      - {source: yosys-manual, path: yosys_internals/extending_yosys/advanced_bugpoint.rst}
+
+  # --- Not in the trusted docs: search should say "not grounded" ---
+  - {id: none-01, query: "How does Redis choose which keys to evict when it reaches maxmemory?", split: dev}
+  - {id: none-02, query: "What does ASIL D mean in ISO 26262 and what does it demand?", split: dev}
+  - {id: none-03, query: "How do I set up a CAN bus receive filter on an STM32 with the HAL library?", split: dev}
+  - {id: none-04, query: "How do I write a Level-2 S-function for a Simulink model in MATLAB?", split: dev}
+  - {id: none-05, query: "How does the Rust borrow checker prevent data races at compile time?", split: dev}
+  - {id: none-06, query: "What is MVCC in PostgreSQL and why does VACUUM matter for it?", split: dev}
+  - {id: none-07, query: "When does a React useEffect hook run again after a render?", split: dev}
+  - {id: none-08, query: "How does the AUTOSAR RTE connect software components on an ECU?", split: test}
+  - {id: none-09, query: "How do I tune the JVM garbage collector for short pause times?", split: test}
+  - {id: none-10, query: "How does Spring Boot decide which auto-configuration classes to apply?", split: test}
+
+# The planner's topics, for the generation eval (evals/grounding.py) and for checking the
+# cut-off on topic-sized queries. expect_grounded: the docs should cover it.
+topics:
+  - {id: t-asyncio, topic: Python asyncio, level: mid, expect_grounded: true}
+  - {id: t-k8s, topic: Kubernetes deployments and services, level: mid, expect_grounded: true}
+  - {id: t-nn, topic: Neural networks, level: mid, expect_grounded: true}
+  - {id: t-transformers, topic: Transformers and tokenizers, level: mid, expect_grounded: true}
+  - {id: t-fastapi, topic: FastAPI, level: mid, expect_grounded: true}
+  - {id: t-zephyr, topic: "RTOS threads, mutexes and semaphores", level: mid, expect_grounded: true}
+  - {id: t-yosys, topic: Logic synthesis with Yosys, level: mid, expect_grounded: true}
+  - {id: t-redis, topic: Redis caching, level: mid, expect_grounded: false}

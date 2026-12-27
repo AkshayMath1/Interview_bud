@@ -19,6 +19,16 @@ class KeyPoint(BaseModel):
             "interviewer said them. None of them may appear in the question."
         ),
     )
+    # Step 6a. Ids of the passages the planner was given (S1, S2...), not links: a model
+    # copies a short id reliably, and code maps it to the passage's link.
+    sources: list[str] = Field(
+        default_factory=list,
+        max_length=3,
+        description=(
+            "The ids of the reference passages that state this fact, such as S2. Empty if "
+            "no passage states it, or if no passages were given."
+        ),
+    )
 
 
 class DeeperQuestion(BaseModel):

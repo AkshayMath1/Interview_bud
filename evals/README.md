@@ -2,7 +2,8 @@
 
 This folder answers one question for each role (evaluator, interviewer, planner): which
 model does the job well enough, fast enough, for the least money? It runs the app's own code
-with each candidate model, scores the results against hand labels, and writes one report.
+with each candidate model, scores the results against hand labels, and writes a report.
+Step 6a adds two more evals for the optional grounding in trusted docs (see below).
 
 ## The candidates and the judge
 
@@ -141,6 +142,22 @@ doesn't reset: it is counted from `spend.jsonl`, so it still holds.
 
 It is written to `evals/reports/<date>/<size>-<split>.md` (and `.json`, to compare runs).
 
+`evals/reports/` is committed, one folder per run date; a rerun on the same day overwrites
+that day's file. What is in it now:
+
+| File | What it is |
+|---|---|
+| `2026-12-24/core-dev.md` | The step 4 comparison on dev, last written with interviewer_v4 (the same numbers as the v4 copy below). |
+| `2026-12-24/core-dev-interviewer_v3.md`, `core-dev-interviewer_v4.md` | Copies of the dev report, renamed by hand, one per interviewer prompt, to compare the two prompts side by side. The script never writes these names. |
+| `2026-12-24/core-test.md` | The one held-out check on test, for the chosen models. Its header shows it ran with interviewer_v3. |
+| `2026-12-27/retrieval.md` | Step 6a: search methods, the "not covered" cut-off, the planner's topics. |
+| `2026-12-27/grounding.md` | Step 6a: the judge's check, then each planner's cited key points and how many are supported. |
+
+Each `.md` has a `.json` beside it with the same numbers, to compare runs by code. The model
+answers behind the comparison and grounding reports are saved in `evals/runs/` (git-ignored),
+so `--report-only` rebuilds those without paying again. The retrieval report saves nothing:
+it runs the search again, which is free.
+
 1. **Can the judge be trusted?** The judge first scores the hand-labelled replies (16 in the
    core dev set). A check counts only where it agrees with the labels at least 90% of the
    time; the interviewer table marks the others "(judge not trusted)". Kappa next to it
@@ -173,6 +190,18 @@ The judge runs here too, on the chosen interviewer's and planner's new replies a
 `--split all` includes test, so it needs `--final` as well.
 
 After that, don't change prompts because of what test showed, or it stops being a fair check.
+
+## Step 6a: retrieval and grounding
+
+Two more evals, for the optional grounding in trusted docs. Reports go to `evals/reports/<date>/retrieval.md` and `grounding.md`, each with a `.json`.
+
+| File | What it holds |
+|---|---|
+| `data/retrieval.yaml` | 50 questions on the seven doc sets (40 answerable, 10 not), each with the section that answers it; 35 dev, 15 test. 8 planner topics. |
+| `retrieval.py` | Scores four search methods by code (hit@1, hit@5, MRR@10, recall@20, time) and chooses the "not covered" cut-off on dev. Runs in the knowledge container: `docker compose run --rm --build knowledge-tools python -m evals.retrieval`. Free. |
+| `data/support_calibration.yaml` | 20 passage and key-point pairs, 10 supported and 10 not, to check the judge first. |
+| `prompts/support_judge_v1.md` | The judge reads only the cited passages and quotes the sentence that supports the point. |
+| `grounding.py`, `../scripts/run_grounding_eval.py` | Each planner plans the 8 topics with passages; the judge checks each cited key point. Supported means the judge says yes **and** its quote is in the cited passage. `uv run python -m scripts.run_grounding_eval` shows the plan and cost; `--run` runs it with `GATEWAY_PROFILE=evals`. |
 
 ## Notes and limits
 

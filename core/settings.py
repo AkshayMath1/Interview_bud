@@ -5,7 +5,7 @@ variables win over .env, which lets Docker and CI override local values.
 """
 
 from functools import lru_cache
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     interview_db_url: str = "http://localhost:8100"
     interview_db_controller_key: SecretStr = SecretStr("")
     interview_db_agent_key: SecretStr = SecretStr("")
+
+    # Step 6a: "docs" looks the topic up in the trusted docs before planning (the knowledge
+    # server); "off" plans from the model's own knowledge. The URL and key are checked when
+    # first used, as for interview-db.
+    grounding: Literal["docs", "off"] = "docs"
+    knowledge_url: str = "http://localhost:8300"
+    knowledge_key: SecretStr = SecretStr("")
 
     # Tracing is off when both keys are empty.
     langfuse_public_key: str = ""

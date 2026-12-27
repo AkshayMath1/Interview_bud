@@ -1,18 +1,22 @@
-"""The interview records in Postgres, as SQLAlchemy tables.
+"""The interview records and the trusted docs in Postgres, as SQLAlchemy tables.
 
 Alembic compares these classes with the database to write each migration (db/migrations/).
-Only the interview-db MCP server opens connections; the app goes through its tools.
+Only the MCP servers open connections (interview-db for the records, knowledge for the
+docs); the app goes through their tools.
 """
 
 import uuid
 from datetime import datetime
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
+    Computed,
     DateTime,
     Float,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     Numeric,
@@ -21,7 +25,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 SESSION_STATES = ("active", "finished", "left", "failed")
@@ -125,3 +129,55 @@ class Verdict(Base):
     best_missing_point: Mapped[int | None] = mapped_column(Integer)
     confidence: Mapped[float] = mapped_column(Float)
     latency_ms: Mapped[int | None] = mapped_column(Integer)
+
+
+# --- The trusted docs (step 6a) ---
+
+# bge-small-en-v1.5 turns text into 384 numbers. Another model means a new migration.
+EMBEDDING_DIMENSIONS = 384
+
+
+class Document(Base):
+    """One docs page from one pinned source, such as Doc/library/asyncio-task.rst."""
+
+    __tablename__ = "documents"
+    __table_args__ = (UniqueConstraint("source", "path"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    source: Mapped[str] = mapped_column(String(100))  # Its name in sources.yaml.
+    path: Mapped[str] = mapped_column(Text)  # Within the repo.
+    ref: Mapped[str] = mapped_column(String(100))  # The release or commit it was read at.
+    link: Mapped[str] = mapped_column(Text)  # Where a person can read it: the attribution.
+    licence: Mapped[str] = mapped_column(String(50))
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DocChunk(Base):
+    """One section of a page (or part of a long one), with its embedding and keyword index."""
+
+    __tablename__ = "doc_chunks"
+    __table_args__ = (
+        UniqueConstraint("document_id", "position"),
+        # Nearest-neighbour search by cosine distance. HNSW is an approximate index: fast,
+        # and it may miss a close match now and then, which the retrieval eval would show.
+        Index(
+            "ix_doc_chunks_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        Index("ix_doc_chunks_search_vector", "search_vector", postgresql_using="gin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    position: Mapped[int] = mapped_column(Integer)  # 0 for the page's first chunk.
+    heading: Mapped[str] = mapped_column(Text)  # "asyncio > Coroutines and Tasks > Sleeping"
+    text: Mapped[str] = mapped_column(Text)
+    tokens: Mapped[int] = mapped_column(Integer)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
+    # Postgres fills this itself from the text: the words reduced to their stems, for
+    # keyword search. "running tasks" is stored as 'run' and 'task'.
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('english', text)", persisted=True)
+    )

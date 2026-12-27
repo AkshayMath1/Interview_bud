@@ -25,7 +25,7 @@ from strands.types.exceptions import (
     StructuredOutputException,
 )
 
-from core import interview_db
+from core import interview_db, knowledge
 from core.agents import evaluator, interviewer, planner
 from core.controller import Clock
 from core.controller.saving import SavedInterview
@@ -153,8 +153,12 @@ def start_session(
         session_baggage(session_id),
         trace.get_tracer("interview-bud").start_as_current_span("planning"),
     ):
-        plan = planner.plan_interview(create_model(settings, "planner"), topic, level)
+        found = knowledge.grounding_for(settings, topic)
+        passages = found.passages if found else []
+        plan = planner.plan_interview(create_model(settings, "planner"), topic, level, passages)
+        plan = planner.drop_unknown_sources(plan, passages)
         store.start(topic, level, PROMPT_VERSIONS, clock.session_seconds)
+    print(grounding_note(settings, found), flush=True)
     backup = create_backup_model(settings)  # For the interviewer and evaluator, not the planner.
     evaluator_model = create_model(settings, "evaluator")
     return InterviewSession(
@@ -164,6 +168,20 @@ def start_session(
         session_id,
         clock=clock,
         store=store,
+    )
+
+
+def grounding_note(settings: Settings, found) -> str:
+    """One line on where the questions come from."""
+    if settings.grounding == "off":
+        return "Questions from the model's own knowledge (grounding is off)."
+    if found is None:
+        return "Not grounded: the trusted docs couldn't be reached. Verify the questions."
+    if not found.grounded:
+        return "Not grounded: the trusted docs don't cover this topic. Verify the questions."
+    pages = sorted({p.link for p in found.passages})
+    return f"Grounded in {len(found.passages)} passages from:\n" + "\n".join(
+        f"  {link}" for link in pages
     )
 
 

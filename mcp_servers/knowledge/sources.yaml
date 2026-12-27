@@ -1,0 +1,86 @@
+# The trusted docs the planner may ground its questions in. Nothing else is ever fetched.
+#
+# Each source is pinned to a release (or, for a repo without releases, a commit), so the
+# same load gives the same chunks, and a changed doc never changes a result by surprise.
+# To update one, change its ref and run the loader again: it replaces that source only.
+#
+# Licences were read on 27 December 2026, from each repo's licence file (and, for Python,
+# from the docs' own footer). Every one allows copying with attribution, and every passage
+# keeps its link, which is the attribution. Releases and paths were checked on GitHub the
+# same day.
+#
+# include: file patterns under `folder`. A * stays within one folder level, so "*.md" means
+# the folder's own pages, not its subfolders'.
+
+sources:
+  - name: python-asyncio
+    repo: python/cpython
+    ref: v3.15.3
+    folder: Doc/library
+    include: ["asyncio*.rst"]
+    licence: PSF-2.0  # "This page is licensed under the Python Software Foundation License Version 2."
+    site: https://docs.python.org/3.15/library/  # The page is <file name>.html.
+    topic: Python asyncio
+
+  - name: kubernetes-concepts
+    repo: kubernetes/website
+    ref: 820d00d529b3e718d1f2b41d724dd238eb6761ff  # main on 27 Dec 2026: the repo has no doc releases.
+    folder: content/en/docs/concepts
+    # Four of the fourteen sections (about 1 MB of the 2.4 MB): embedding runs on the CPU at
+    # about 11 chunks a second, and these cover what interviews ask most.
+    include:
+      - "architecture/*.md"
+      - "workloads/*.md"
+      - "workloads/*/*.md"
+      - "services-networking/*.md"
+      - "configuration/*.md"
+    licence: CC-BY-4.0
+    topic: Kubernetes
+
+  - name: scikit-learn-guide
+    repo: scikit-learn/scikit-learn
+    ref: 1.10.0
+    folder: doc/modules
+    # The neural network pages and the everyday ones around them, not all 45 pages.
+    include:
+      - "neural_networks_*.rst"
+      - "sgd.rst"
+      - "preprocessing.rst"
+      - "cross_validation.rst"
+      - "grid_search.rst"
+      - "tree.rst"
+      - "ensemble.rst"
+    licence: BSD-3-Clause
+    topic: Neural networks and everyday machine learning
+
+  - name: transformers-guides
+    repo: huggingface/transformers
+    ref: v5.27.1
+    folder: docs/source/en
+    include: ["*.md"]  # The guides only; the 700 model pages under model_doc/ are left out.
+    licence: Apache-2.0
+    topic: Transformers and tokenizers
+
+  - name: fastapi-tutorial
+    repo: fastapi/fastapi
+    ref: 0.168.5
+    folder: docs/en/docs
+    include: ["tutorial/*.md", "tutorial/*/*.md", "advanced/*.md"]
+    licence: MIT
+    topic: FastAPI
+
+  - name: zephyr-kernel
+    repo: zephyrproject-rtos/zephyr
+    ref: v4.5.1
+    folder: doc/kernel/services
+    include: ["*.rst", "*/*.rst", "*/*/*.rst"]
+    licence: Apache-2.0
+    topic: RTOS kernel services (threads, mutexes, semaphores)
+
+  - name: yosys-manual
+    repo: YosysHQ/yosys
+    ref: v0.72
+    folder: docs/source
+    include: ["*.rst", "*/*.rst", "*/*/*.rst"]
+    licence: ISC
+    topic: Logic synthesis with Yosys

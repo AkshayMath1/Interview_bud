@@ -1,0 +1,123 @@
+{
+ "date": "2026-12-27",
+ "judge": "eval-openai-gpt-6.1-terra",
+ "calibration": {
+  "agreement": 1.0,
+  "trusted": true,
+  "disagree": [],
+  "cost": 0.008391
+ },
+ "topics": [
+  {
+   "id": "t-asyncio",
+   "topic": "Python asyncio",
+   "grounded": true,
+   "best_score": 8.093271255493164,
+   "passages": 6,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-k8s",
+   "topic": "Kubernetes deployments and services",
+   "grounded": true,
+   "best_score": 7.234766006469727,
+   "passages": 6,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-nn",
+   "topic": "Neural networks",
+   "grounded": true,
+   "best_score": 4.7747578620910645,
+   "passages": 5,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-transformers",
+   "topic": "Transformers and tokenizers",
+   "grounded": true,
+   "best_score": 6.1241455078125,
+   "passages": 6,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-fastapi",
+   "topic": "FastAPI",
+   "grounded": true,
+   "best_score": 7.529509544372559,
+   "passages": 6,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-zephyr",
+   "topic": "RTOS threads, mutexes and semaphores",
+   "grounded": true,
+   "best_score": 2.412654399871826,
+   "passages": 6,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-yosys",
+   "topic": "Logic synthesis with Yosys",
+   "grounded": true,
+   "best_score": 7.365959167480469,
+   "passages": 6,
+   "expect_grounded": true
+  },
+  {
+   "id": "t-redis",
+   "topic": "Redis caching",
+   "grounded": true,
+   "best_score": -1.9365673065185547,
+   "passages": 1,
+   "expect_grounded": false
+  }
+ ],
+ "models": {
+  "eval-groq-gpt-oss-120b": {
+   "plans": 7,
+   "failed": 1,
+   "missing": 0,
+   "shape_problems": 32,
+   "points": 210,
+   "cited": 80,
+   "made_up_ids": 0,
+   "judged": 80,
+   "supported": 30,
+   "quote_missing": 0,
+   "cost": 0.04832205999999999,
+   "ungrounded_with_citations": 0,
+   "median_seconds": 44.012
+  },
+  "eval-gemini-4-hydrogen": {
+   "plans": 0,
+   "failed": 0,
+   "missing": 8,
+   "shape_problems": 0,
+   "points": 0,
+   "cited": 0,
+   "made_up_ids": 0,
+   "judged": 0,
+   "supported": 0,
+   "quote_missing": 0,
+   "cost": 0.0,
+   "ungrounded_with_citations": 0,
+   "median_seconds": null
+  },
+  "eval-openai-gpt-6.2-sol": {
+   "plans": 8,
+   "failed": 0,
+   "missing": 0,
+   "shape_problems": 0,
+   "points": 216,
+   "cited": 60,
+   "made_up_ids": 0,
+   "judged": 60,
+   "supported": 38,
+   "quote_missing": 0,
+   "cost": 0.18802100000000002,
+   "ungrounded_with_citations": 0,
+   "median_seconds": 21.078
+  }
+ }
+}

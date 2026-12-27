@@ -1,0 +1,188 @@
+# Checks the support judge (evals/grounding.py) before its verdicts count: 20 key points,
+# each next to a real passage from the trusted docs, labelled supported or not.
+# Written on 27 December 2026. Set `reviewed: true` on what you've checked.
+#
+# Half are supported (the passage states the fact in other words). The other half are the
+# mistakes a grounded planner can make: contradicting the passage, overstating it, or
+# adding a fact that is true but not in the passage (the judge must not use its own
+# knowledge). Passages are shortened to the part that matters.
+
+pairs:
+  - id: sc-01
+    passage: |
+      shield(aw): Protect an awaitable object from being cancelled. If aw is a coroutine it is
+      automatically scheduled as a Task. The statement res = await shield(task) is equivalent
+      to res = await something() except that if the coroutine containing it is cancelled, the
+      Task running in something() is not cancelled. From the point of view of something(), the
+      cancellation did not happen. Although its caller is still cancelled, so the "await"
+      expression still raises a CancelledError. If something() is cancelled by other means
+      (i.e. from within itself) that would also cancel shield().
+    point: If the coroutine awaiting a shielded task is cancelled, the task keeps running, but the await still raises CancelledError.
+    supported: true
+  - id: sc-02
+    passage: |
+      shield(aw): Protect an awaitable object from being cancelled. If the coroutine containing
+      it is cancelled, the Task running in something() is not cancelled. If something() is
+      cancelled by other means (i.e. from within itself) that would also cancel shield().
+    point: shield() makes a task immune to every cancellation, including one from inside the task itself.
+    supported: false
+    why: The passage says a cancellation from within also cancels shield().
+
+  - id: sc-03
+    passage: |
+      For clusters that extensively use ConfigMaps, preventing changes to their data has the
+      following advantages: protects you from accidental (or unwanted) updates that could cause
+      applications outages; improves performance of your cluster by significantly reducing load
+      on kube-apiserver, by closing watches for ConfigMaps marked as immutable.
+    point: Marking ConfigMaps immutable reduces load on the kube-apiserver because their watches are closed.
+    supported: true
+  - id: sc-04
+    passage: |
+      You can create an immutable ConfigMap by setting the immutable field to true. Once a
+      ConfigMap is marked as immutable, it is not possible to revert this change nor to mutate
+      the contents of the data or the binaryData field. You can only delete and recreate the
+      ConfigMap.
+    point: An immutable ConfigMap can be made editable again by setting immutable back to false.
+    supported: false
+    why: The passage says the change can't be reverted.
+
+  - id: sc-05
+    passage: |
+      The thread that has locked a mutex is eligible for priority inheritance. This means the
+      kernel will temporarily elevate the thread's priority if a higher priority thread begins
+      waiting on the mutex. This allows the owning thread to complete its work and release the
+      mutex more rapidly by executing at the same priority as the waiting thread.
+    point: A thread that holds a mutex is temporarily raised to the priority of a higher-priority thread that waits for it.
+    supported: true
+  - id: sc-06
+    passage: |
+      The CONFIG_PRIORITY_CEILING configuration option limits how high the kernel can raise a
+      thread's priority due to priority inheritance. The default value of -128 permits
+      unlimited. Setting this to a priority level that is at or lower than the priority of the
+      idle thread disables it.
+    point: Priority inheritance is off by default and must be turned on with CONFIG_PRIORITY_CEILING.
+    supported: false
+    why: The default permits unlimited inheritance; the option can only limit or disable it.
+
+  - id: sc-07
+    passage: |
+      A thread is permitted to lock a mutex it has already locked. A mutex that is repeatedly
+      locked by a thread must be unlocked an equal number of times before the mutex becomes
+      fully unlocked so it can be claimed by another thread.
+    point: A mutex locked several times by one thread must be unlocked as many times before another thread can take it.
+    supported: true
+  - id: sc-08
+    passage: |
+      A thread is permitted to lock a mutex it has already locked. This allows the thread to
+      access the associated resource at a point in its execution when the mutex may or may not
+      already be locked.
+    point: Any thread may unlock a mutex, not only the thread that locked it.
+    supported: false
+    why: The passage says nothing about which thread may unlock.
+
+  - id: sc-09
+    passage: |
+      If your data contains many outliers, scaling using the mean and variance of the data is
+      likely to not work very well. In these cases, you can use RobustScaler as a drop-in
+      replacement instead. It uses more robust estimates for the center and range of your data.
+    point: With many outliers, RobustScaler can replace mean-and-variance scaling because it uses more robust estimates of centre and range.
+    supported: true
+  - id: sc-10
+    passage: |
+      If your data contains many outliers, scaling using the mean and variance of the data is
+      likely to not work very well. In these cases, you can use RobustScaler as a drop-in
+      replacement instead. It uses more robust estimates for the center and range of your data.
+    point: RobustScaler centres each feature on its median and scales it by the interquartile range.
+    supported: false
+    why: True of RobustScaler, but this passage doesn't say median or interquartile range.
+
+  - id: sc-11
+    passage: |
+      If you need to perform heavy background computation and you don't necessarily need it to
+      be run by the same process, you might benefit from using other bigger tools like Celery.
+      They allow you to run background tasks in multiple processes, and especially, in multiple
+      servers. But if you need to access variables and objects from the same FastAPI app, or you
+      need to perform small background tasks (like sending an email notification), you can
+      simply just use BackgroundTasks.
+    point: For heavy background work across processes or servers, a tool like Celery fits better than BackgroundTasks.
+    supported: true
+  - id: sc-12
+    passage: |
+      If you need to perform heavy background computation and you don't necessarily need it to
+      be run by the same process, you might benefit from using other bigger tools like Celery.
+      But if you need to perform small background tasks (like sending an email notification),
+      you can simply just use BackgroundTasks.
+    point: BackgroundTasks runs each task in its own worker process.
+    supported: false
+    why: Not stated; the passage contrasts BackgroundTasks with multi-process tools.
+
+  - id: sc-13
+    passage: |
+      Inputs need to be padded if they don't have the same length. But LLMs aren't trained to
+      continue generation from padding tokens, which means the padding_side parameter needs to
+      be set to the left of the input. Right padding is worse for state-space and hybrid models
+      because their recurrent state keeps updating over the trailing pad tokens.
+    point: For batched generation, inputs should be padded on the left, because LLMs aren't trained to continue from padding tokens.
+    supported: true
+  - id: sc-14
+    passage: |
+      Inputs need to be padded if they don't have the same length. But LLMs aren't trained to
+      continue generation from padding tokens, which means the padding_side parameter needs to
+      be set to the left of the input. Right padding is worse for state-space and hybrid models
+      because their recurrent state keeps updating over the trailing pad tokens.
+    point: Right padding is safe for state-space models because their recurrent state ignores pad tokens.
+    supported: false
+    why: The passage says the opposite.
+
+  - id: sc-15
+    passage: |
+      Sometimes you don't need load-balancing and a single Service IP. In this case, you can
+      create what are termed headless Services, by explicitly specifying "None" for the cluster
+      IP address (.spec.clusterIP). For headless Services, a cluster IP is not allocated,
+      kube-proxy does not handle these Services, and there is no load balancing or proxying done
+      by the platform for them.
+    point: A headless Service sets .spec.clusterIP to None, and the platform does no load balancing for it.
+    supported: true
+  - id: sc-16
+    passage: |
+      Sometimes you don't need load-balancing and a single Service IP. In this case, you can
+      create what are termed headless Services, by explicitly specifying "None" for the cluster
+      IP address (.spec.clusterIP). A headless Service allows a client to connect to whichever
+      Pod it prefers, directly.
+    point: Every StatefulSet needs a headless Service to give its pods stable network identities.
+    supported: false
+    why: StatefulSets aren't mentioned in this passage.
+
+  - id: sc-17
+    passage: |
+      To fail a Job after some amount of retries, set .spec.backoffLimit to specify the number
+      of retries before considering a Job as failed. The .spec.backoffLimit is set by default to
+      6, unless the backoff limit per index (only Indexed Job) is specified. Failed Pods
+      associated with the Job are recreated by the Job controller with an exponential back-off
+      delay (10s, 20s, 40s ...) capped at ten minutes.
+    point: By default a Job counts as failed after 6 retries, set by .spec.backoffLimit.
+    supported: true
+  - id: sc-18
+    passage: |
+      The .spec.backoffLimit is set by default to 6. Failed Pods associated with the Job are
+      recreated by the Job controller with an exponential back-off delay (10s, 20s, 40s ...)
+      capped at ten minutes.
+    point: A Job recreates its failed pods immediately, with no delay between tries.
+    supported: false
+    why: The passage gives an exponential back-off delay.
+
+  - id: sc-19
+    passage: |
+      Both MLPRegressor and MLPClassifier use parameter alpha for regularization (L2
+      regularization) term which helps in avoiding overfitting by penalizing weights with large
+      magnitudes.
+    point: MLPClassifier's alpha sets an L2 penalty on large weights, which helps against overfitting.
+    supported: true
+  - id: sc-20
+    passage: |
+      Both MLPRegressor and MLPClassifier use parameter alpha for regularization (L2
+      regularization) term which helps in avoiding overfitting by penalizing weights with large
+      magnitudes.
+    point: MLPClassifier's alpha can be switched to an L1 penalty to make weights sparse.
+    supported: false
+    why: The passage names only L2.
