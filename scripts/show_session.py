@@ -28,7 +28,7 @@ def show(history: SessionHistory) -> str:
             if turn.answer_text is not None:
                 judged = f"  [{turn.verdict.answer_type}]" if turn.verdict else "  [not judged]"
                 lines.append(f"  You: {turn.answer_text}{judged}")
-            lines.append(f"  Interviewer ({turn.move}): {turn.interviewer_text}")
+            lines.append(f"  Interviewer ({turn.move}): {turn.interviewer_reply_after}")
     return "\n".join(lines)
 
 

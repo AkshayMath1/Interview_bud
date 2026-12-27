@@ -213,9 +213,9 @@ def _turn_history(turn: Turn, verdict: Verdict | None) -> TurnHistory:
         verdict_fields = {name: getattr(verdict, name) for name in VerdictRecord.model_fields}
     return TurnHistory(
         number=turn.number,
-        move=turn.move,
-        rule=turn.rule,
-        interviewer_text=turn.interviewer_text,
         answer_text=turn.answer_text,
         verdict=VerdictRecord(**verdict_fields) if verdict_fields else None,
+        move=turn.move,
+        rule=turn.rule,
+        interviewer_reply_after=turn.interviewer_text,
     )

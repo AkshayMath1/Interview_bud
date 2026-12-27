@@ -16,8 +16,10 @@ from core.session import InterviewSession, Turn
 from mcp_servers.interview_db.contract import (
     GET_SESSION_HISTORY,
     LOCAL_USER_ID,
+    RETRY_LATER,
     SESSION_ID_KEY,
     USER_ID_KEY,
+    TurnHistory,
 )
 from tests.fakes import make_settings
 from tests.unit.test_session import (
@@ -261,12 +263,36 @@ def test_the_caller_puts_who_is_asking_in_meta():
             SaveRefused,
         ),
         ({"status": "error", "content": [{"text": "connection refused"}]}, DatabaseUnavailable),
+        (
+            # The server is up but its database isn't: the tool errors, marked RETRY_LATER.
+            {
+                "status": "error",
+                "content": [
+                    {
+                        "text": f"Error executing tool save_turn: {RETRY_LATER} the database "
+                        "can't be reached."
+                    }
+                ],
+                "isError": True,
+            },
+            DatabaseUnavailable,
+        ),
     ],
 )
 def test_a_refusal_and_an_outage_are_told_apart(result, error):
     """Only an outage is worth retrying; the server answers a refusal the same way each time."""
     with pytest.raises(error):
         ToolCaller(FakeClient(result), "session-1")("save_turn", {})
+
+
+def test_a_turn_in_the_history_reads_in_the_order_it_happened():
+    """Agents read the history top to bottom. Listing the reply before the answer made one
+    pair an answer with the next question, which the reply had already asked."""
+    fields = list(TurnHistory.model_fields)
+    answer, verdict_at, reply = (
+        fields.index(name) for name in ("answer_text", "verdict", "interviewer_reply_after")
+    )
+    assert answer < verdict_at < reply
 
 
 # --- Which agents get which tools ---

@@ -15,7 +15,7 @@ from alembic import command
 from alembic.config import Config
 from mcp import Client
 from opentelemetry import propagate, trace
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import ProgrammingError
 from starlette.testclient import TestClient
 
@@ -23,6 +23,7 @@ from mcp_servers.interview_db.contract import (
     AGENT_TOOLS,
     CONTROLLER_TOOLS,
     LOCAL_USER_ID,
+    RETRY_LATER,
     SESSION_ID_KEY,
     USER_ID_KEY,
 )
@@ -294,6 +295,27 @@ async def test_history_returns_the_interview_in_order(servers):
         assert [t["number"] for t in question["turns"]] == [0, 1]
         assert question["turns"][0]["verdict"] is None
         assert question["turns"][1]["verdict"]["answer_type"] == "partial"
+        # What an agent reads, top to bottom: the answer, its verdict, then the reply after it.
+        keys = list(question["turns"][1])
+        assert keys.index("answer_text") < keys.index("verdict")
+        assert keys.index("verdict") < keys.index("interviewer_reply_after")
+
+
+# --- When the database itself is away ---
+
+
+async def test_an_unreachable_database_answers_retry_later():
+    """The server is up but can't reach Postgres. A plain error would look like a refusal,
+    which the app drops; RETRY_LATER makes the app keep the save and send it again."""
+    nowhere = create_engine(
+        "postgresql+psycopg://nobody:nothing@127.0.0.1:1/none", connect_args={"connect_timeout": 2}
+    )
+    controller, _ = build_servers(nowhere)
+    async with Client(controller) as client:
+        result = await call(client, "start_session", who(uuid.uuid4()), session=new_session())
+    nowhere.dispose()
+    assert result.is_error
+    assert RETRY_LATER in result.content[0].text
 
 
 # --- Tracing ---

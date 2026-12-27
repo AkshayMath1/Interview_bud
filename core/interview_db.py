@@ -17,6 +17,7 @@ from mcp_servers.interview_db.contract import (
     CONTROLLER_PATH,
     GET_SESSION_HISTORY,
     LOCAL_USER_ID,
+    RETRY_LATER,
     SESSION_ID_KEY,
     USER_ID_KEY,
 )
@@ -33,7 +34,8 @@ tracer = trace.get_tracer("interview-bud")
 
 
 class DatabaseUnavailable(Exception):
-    """The call didn't get an answer from the server. Safe to retry: every save is idempotent."""
+    """The server couldn't be reached, or it couldn't reach the database (RETRY_LATER).
+    Safe to retry: every save is idempotent."""
 
 
 class SaveRefused(Exception):
@@ -111,6 +113,7 @@ class ToolCaller:
                 return result.get("structuredContent") or {}
             message = " ".join(part.get("text", "") for part in result["content"]).strip()
             span.set_attribute("error", message)
-            if result.get("isError"):  # The tool ran and said no.
+            # The tool ran and said no, unless it said the database is away for now.
+            if result.get("isError") and RETRY_LATER not in message:
                 raise SaveRefused(message)
             raise DatabaseUnavailable(message)

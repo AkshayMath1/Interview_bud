@@ -8,6 +8,7 @@ There is no generic SQL tool: one injected sentence could then read every user's
 """
 
 import hmac
+import logging
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -17,6 +18,8 @@ from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from sqlalchemy import Engine
+from sqlalchemy.exc import InterfaceError, OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -27,6 +30,7 @@ from mcp_servers.interview_db import records
 from mcp_servers.interview_db.contract import (
     AGENT_PATH,
     CONTROLLER_PATH,
+    RETRY_LATER,
     SESSION_ID_KEY,
     USER_ID_KEY,
     NewQuestion,
@@ -38,6 +42,8 @@ from mcp_servers.interview_db.contract import (
 )
 
 T = TypeVar("T")
+
+logger = logging.getLogger(__name__)
 
 # Callers: this computer (the app, tests, MCP Inspector) and, later, other containers.
 ALLOWED_HOSTS = ["127.0.0.1:*", "localhost:*", "interview-db:*"]
@@ -53,12 +59,18 @@ def _caller(ctx: Context) -> tuple[uuid.UUID, uuid.UUID]:
 
 
 def _run(ctx: Context, action: Callable[[uuid.UUID, uuid.UUID], T]) -> T:
-    """Run a records function for the caller, turning a refusal into a tool error."""
+    """Run a records function for the caller. A refusal becomes a tool error; so does a lost
+    database, but marked RETRY_LATER, so the caller keeps the save and sends it again."""
     user_id, session_id = _caller(ctx)
     try:
         return action(user_id, session_id)
     except records.Refused as refusal:
         raise ToolError(str(refusal)) from refusal
+    except (OperationalError, InterfaceError, PoolTimeoutError) as error:
+        # Usually nothing was saved. If the connection broke during the commit, the row may be
+        # there: a retry with the same idempotency key then finds it. Either way, retry is safe.
+        logger.warning("The database can't be reached: %s", error)
+        raise ToolError(f"{RETRY_LATER} the database can't be reached.") from error
 
 
 def build_servers(engine: Engine) -> tuple[MCPServer, MCPServer]:
@@ -67,8 +79,10 @@ def build_servers(engine: Engine) -> tuple[MCPServer, MCPServer]:
     agent = MCPServer("interview-db (agents)", log_level="WARNING")
 
     def get_session_history(ctx: Context) -> SessionHistory:
-        """The current interview session: each main question with its rubric, then every turn
-        with the candidate's answer and the verdict on it. Read-only."""
+        """The current interview session: each main question with its rubric and its turns.
+        A turn lists the candidate's answer, the verdict on it, then what the interviewer said
+        next; the next turn's answer replies to that. A main question with no turns was never
+        answered. Read-only."""
         return _run(ctx, lambda user, session: records.session_history(engine, user, session))
 
     for server in (controller, agent):

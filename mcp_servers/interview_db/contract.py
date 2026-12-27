@@ -32,6 +32,11 @@ GET_SESSION_HISTORY = "get_session_history"
 CONTROLLER_TOOLS = (START_SESSION, START_QUESTION, SAVE_TURN, END_SESSION, GET_SESSION_HISTORY)
 AGENT_TOOLS = (GET_SESSION_HISTORY,)
 
+# A tool error containing this means nothing was saved or decided, for example while the
+# database can't be reached: send the same call again later. Any other tool error is a refusal,
+# which the same call would get again.
+RETRY_LATER = "Retry later:"
+
 
 class NewSession(BaseModel):
     topic: str = Field(min_length=1)
@@ -91,12 +96,19 @@ class Saved(BaseModel):
 
 
 class TurnHistory(BaseModel):
+    """One turn, in the order it happened: the candidate's answer, the verdict on it, then what
+    the interviewer said next. The answer replies to the previous turn's interviewer_reply_after.
+    Agents read this top to bottom, so the order of the fields matters."""
+
     number: int
-    move: str
-    rule: str
-    interviewer_text: str
-    answer_text: str | None
+    answer_text: str | None = Field(description="The candidate's answer. None for the opening.")
     verdict: VerdictRecord | None
+    move: str = Field(description="What the interviewer did next, for example probe or move_on.")
+    rule: str
+    interviewer_reply_after: str = Field(
+        description="What the interviewer said after the answer. After move_on, it asks the "
+        "next main question."
+    )
 
 
 class QuestionHistory(BaseModel):
