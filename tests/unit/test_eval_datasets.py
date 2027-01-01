@@ -81,6 +81,9 @@ def test_the_core_calibration_set_still_catches_a_judge_that_always_says_yes():
 
 def test_each_role_has_one_model_from_each_provider_and_the_judge_is_none_of_them():
     config = load_config()
-    for role in config.roles.values():
-        assert sorted(provider(m) for m in role.candidates) == ["gemini", "groq", "openai"]
+    for name, role in config.roles.items():
+        # The profiler reads résumés: personal data, which Gemini's free tier may use to
+        # improve Google's products. The local model takes its place.
+        wanted = ["groq", "local", "openai"] if name == "profiler" else ["gemini", "groq", "openai"]
+        assert sorted(provider(m) for m in role.candidates) == wanted, name
         assert config.judge not in role.candidates  # A judge never marks its own work.

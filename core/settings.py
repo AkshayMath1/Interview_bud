@@ -31,11 +31,25 @@ class Settings(BaseSettings):
     interview_db_agent_key: SecretStr = SecretStr("")
 
     # Step 6a: "docs" looks the topic up in the trusted docs before planning (the knowledge
-    # server); "off" plans from the model's own knowledge. The URL and key are checked when
-    # first used, as for interview-db.
-    grounding: Literal["docs", "off"] = "docs"
+    # server); "off" plans from the model's own knowledge. Off by default since step 6b: the
+    # README's "Grounding in trusted docs" says why. The URL and key are checked when first
+    # used, as for interview-db.
+    grounding: Literal["docs", "off"] = "off"
     knowledge_url: str = "http://localhost:8300"
     knowledge_key: SecretStr = SecretStr("")
+
+    # Step 6b: the candidate's own files. Folders under uploads_dir (resume/, jd/, doc/) are
+    # read by the reader service and stored behind the knowledge server's uploads door.
+    # Both keys are checked when first used, and only if a folder has files.
+    uploads_dir: str = "uploads"
+    reader_url: str = "http://localhost:8400"
+    reader_key: SecretStr = SecretStr("")
+    uploads_key: SecretStr = SecretStr("")
+    # Removed from the résumé, job descriptions and documents, with e-mail addresses (and,
+    # outside documents, phone numbers and links). A résumé or job description is cleaned
+    # before any model reads it; a document's pictures are described locally first, then
+    # cleaned. Empty: no name is removed.
+    candidate_name: SecretStr = SecretStr("")
 
     # Tracing is off when both keys are empty.
     langfuse_public_key: str = ""

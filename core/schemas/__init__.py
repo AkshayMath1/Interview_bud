@@ -6,7 +6,9 @@ from core.schemas.interview_plan import (
     KeyPoint,
     Level,
     MainQuestion,
+    Origin,
 )
+from core.schemas.profiles import JobProfile, Project, ResumeProfile
 from core.schemas.turn_verdict import AnswerType, CoveredPoint, TurnVerdict
 
 __all__ = [
@@ -14,8 +16,12 @@ __all__ = [
     "CoveredPoint",
     "DeeperQuestion",
     "InterviewPlan",
+    "JobProfile",
     "KeyPoint",
     "Level",
     "MainQuestion",
+    "Origin",
+    "Project",
+    "ResumeProfile",
     "TurnVerdict",
 ]

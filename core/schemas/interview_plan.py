@@ -1,10 +1,14 @@
 """What the planner returns: the main questions, each with its marking scheme."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
+from pydantic.json_schema import SkipJsonSchema
 
 Level = Literal["junior", "mid", "senior"]
+# Step 6b: what a main question is built on. The planner is told how many of each to write
+# (core/agents/planner.py, question_mix), and code checks it did.
+Origin = Literal["topic", "resume", "job"]
 
 
 class KeyPoint(BaseModel):
@@ -19,14 +23,15 @@ class KeyPoint(BaseModel):
             "interviewer said them. None of them may appear in the question."
         ),
     )
-    # Step 6a. Ids of the passages the planner was given (S1, S2...), not links: a model
-    # copies a short id reliably, and code maps it to the passage's link.
+    # Ids of what the planner was given (S1... trusted docs, step 6a; D1... the candidate's
+    # documents, step 6b), not links or file names: a model copies a short id reliably, and
+    # code maps it back.
     sources: list[str] = Field(
         default_factory=list,
         max_length=3,
         description=(
-            "The ids of the reference passages that state this fact, such as S2. Empty if "
-            "no passage states it, or if no passages were given."
+            "The ids of the given passages or document parts that state this fact, such as "
+            "S2 or D3. Empty if none states it, or if none were given."
         ),
     )
 
@@ -49,6 +54,20 @@ class DeeperQuestion(BaseModel):
 
 
 class MainQuestion(BaseModel):
+    # Step 6b. Defaults keep plans from before it (topic only) valid.
+    origin: Origin = Field(
+        default="topic",
+        description=(
+            "What the question is built on: topic (the chosen topic), resume (one of the "
+            "candidate's projects) or job (a skill the job description asks for)."
+        ),
+    )
+    based_on: str = Field(
+        default="",
+        description=(
+            "For resume: the project's name. For job: the skill. For topic: the sub-topic."
+        ),
+    )
     question: str = Field(
         min_length=15, description="An open question, one or two sentences, with one question mark."
     )
@@ -62,6 +81,10 @@ class MainQuestion(BaseModel):
     deeper: DeeperQuestion = Field(
         description="The harder follow-up, with its own key points, for a candidate who knows this."
     )
+    # Filled by code after planning, never by the model (hidden from the shape it is shown):
+    # each cited id with the text it stood for, so the saved question shows its sources
+    # even after the file they came from is deleted.
+    references: SkipJsonSchema[dict[str, dict[str, Any]]] = Field(default_factory=dict)
 
 
 class InterviewPlan(BaseModel):

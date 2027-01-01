@@ -193,7 +193,7 @@ After that, don't change prompts because of what test showed, or it stops being 
 
 ## Step 6a: retrieval and grounding
 
-Two more evals, for the optional grounding in trusted docs. Reports go to `evals/reports/<date>/retrieval.md` and `grounding.md`, each with a `.json`.
+Two more evals, for the optional grounding in trusted docs. Reports go to `evals/reports/<date>/retrieval.md` and `grounding.md`, each with a `.json`. Grounding is switched off in the app since step 6b (the main README says why); these evals call the knowledge server directly, so they still run.
 
 | File | What it holds |
 |---|---|
@@ -202,6 +202,28 @@ Two more evals, for the optional grounding in trusted docs. Reports go to `evals
 | `data/support_calibration.yaml` | 20 passage and key-point pairs, 10 supported and 10 not, to check the judge first. |
 | `prompts/support_judge_v1.md` | The judge reads only the cited passages and quotes the sentence that supports the point. |
 | `grounding.py`, `../scripts/run_grounding_eval.py` | Each planner plans the 8 topics with passages; the judge checks each cited key point. Supported means the judge says yes **and** its quote is in the cited passage. `uv run python -m scripts.run_grounding_eval` shows the plan and cost; `--run` runs it with `GATEWAY_PROFILE=evals`. |
+
+## Step 6b: the profiler
+
+Which model reads a résumé or job description into a profile (`core/schemas/profiles.py`)? Each candidate profiles six made-up files, after the same cleaning the app does (contact details and the name removed), and code scores each profile against a hand-made answer key: no judge. The report goes to `evals/reports/<date>/profiler.md`, with a `.json`.
+
+| File | What it holds |
+|---|---|
+| `data/uploads/` | 3 résumés and 3 job descriptions of fictional people and companies (example.com addresses, 555 phone numbers), and one study note in HTML with a diagram, a chart, a table and code. Copy them into `uploads/` to try the app. |
+| `data/profiler.yaml` | For each file, what a right profile holds: projects, skills, numbers, years; or title, level, required and nice-to-have skills. And the contact details that must not come back. |
+| `profiler.py`, `../scripts/run_profiler_eval.py` | Builds the jobs, runs them through the shared runner (so the spend limit and the cache apply), and scores them. `uv run python -m scripts.run_profiler_eval` shows the plan and cost; `--run` runs it with `GATEWAY_PROFILE=evals`. |
+
+Candidates: Groq's gpt-oss-120b, OpenAI's luna and the local qwen3.5:4b. Gemini isn't one: its free tier may use what it is sent to improve Google's products, and a real résumé is personal data. The first run (`evals/reports/2026-12-28/profiler.md`) cost $0.002:
+
+| Model | Résumés profiled | Projects found | Skills found | Numbers copied | Job descriptions right (title, level) | Median time |
+|---|---|---|---|---|---|---|
+| Groq gpt-oss-120b | 0 of 3 (the tool call broke, `tool_use_failed`, on every try) | – | – | – | 3 of 3 | 1.9 s |
+| OpenAI luna | 3 of 3 | 100% | 100% | 100% | 3 of 3 | 7.2 s |
+| local qwen3.5:4b | 3 of 3 | 100% | 100% | 67% (none for one résumé) | 3 of 3 | 11.8 s (one file took 181 s) |
+
+No model put a name or contact detail back into a profile. So the `profiler` role is luna in the groq, openai and evals profiles (about $0.0002 a file, once per new file), and the local model in dev. Six files is a small sample: it shows which model breaks, not small differences between the two that worked.
+
+**The planner hit the same wall,** found in the first full interview with files rather than by an eval. With a résumé or job profile in the request, Groq's gpt-oss-120b broke the tool call or ran out of tokens on 10 of 11 tries; with the topic alone it still worked. Luna made 5 of 5 plans that kept the question mix, in 13 to 25 s (one plan: 2,363 tokens in, 2,419 out, about $0.0014). So in the groq and evals profiles the `planner` role is luna too. Step 4's planner eval didn't include luna, so its plan quality hasn't been scored: re-running that eval with luna is the open check.
 
 ## Notes and limits
 

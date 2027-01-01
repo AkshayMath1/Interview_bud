@@ -1,0 +1,256 @@
+{
+ "date": "2026-12-28",
+ "summary": {
+  "eval-groq-gpt-oss-120b": {
+   "files": 6,
+   "failures": 3,
+   "project_recall": null,
+   "project_precision": null,
+   "skill_recall": null,
+   "number_recall": null,
+   "years_right": 0,
+   "title_right": 3,
+   "level_right": 3,
+   "required_recall": 1.0,
+   "optional_recall": 1.0,
+   "leaks": 0,
+   "median_seconds": 1.872,
+   "cost": 0.00099,
+   "tokens": [
+    1724,
+    591
+   ]
+  },
+  "eval-openai-gpt-6-luna": {
+   "files": 6,
+   "failures": 0,
+   "project_recall": 1.0,
+   "project_precision": 1.0,
+   "skill_recall": 1.0,
+   "number_recall": 1.0,
+   "years_right": 3,
+   "title_right": 3,
+   "level_right": 3,
+   "required_recall": 1.0,
+   "optional_recall": 1.0,
+   "leaks": 0,
+   "median_seconds": 7.152,
+   "cost": 0.00099,
+   "tokens": [
+    4037,
+    1164
+   ]
+  },
+  "eval-local-qwen3.5-4b": {
+   "files": 6,
+   "failures": 0,
+   "project_recall": 1.0,
+   "project_precision": 1.0,
+   "skill_recall": 1.0,
+   "number_recall": 0.667,
+   "years_right": 3,
+   "title_right": 3,
+   "level_right": 3,
+   "required_recall": 0.933,
+   "optional_recall": 1.0,
+   "leaks": 0,
+   "median_seconds": 11.824,
+   "cost": 0.0,
+   "tokens": [
+    98277,
+    7101
+   ]
+  }
+ },
+ "details": {
+  "eval-groq-gpt-oss-120b": {
+   "items": {
+    "meera": {
+     "failed": "ProfilerFailed: no profile after 2 tries: invalid literal for int() with base 10: 'tool_use_failed'"
+    },
+    "daniel": {
+     "failed": "ProfilerFailed: no profile after 2 tries: invalid literal for int() with base 10: 'tool_use_failed'"
+    },
+    "sofia": {
+     "failed": "ProfilerFailed: no profile after 2 tries: invalid literal for int() with base 10: 'tool_use_failed'"
+    },
+    "payments": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    },
+    "ml": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    },
+    "embedded": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    }
+   },
+   "seconds": [
+    3.185,
+    4.944,
+    1.872,
+    0.678,
+    0.837,
+    0.685
+   ],
+   "cost": 0.00098853,
+   "failures": 3,
+   "tokens": [
+    1724,
+    591
+   ]
+  },
+  "eval-openai-gpt-6-luna": {
+   "items": {
+    "meera": {
+     "leaks": [],
+     "project_recall": 1.0,
+     "project_precision": 1.0,
+     "missed_projects": [],
+     "skill_recall": 1.0,
+     "number_recall": 1.0,
+     "years_right": true
+    },
+    "daniel": {
+     "leaks": [],
+     "project_recall": 1.0,
+     "project_precision": 1.0,
+     "missed_projects": [],
+     "skill_recall": 1.0,
+     "number_recall": 1.0,
+     "years_right": true
+    },
+    "sofia": {
+     "leaks": [],
+     "project_recall": 1.0,
+     "project_precision": 1.0,
+     "missed_projects": [],
+     "skill_recall": 1.0,
+     "number_recall": 1.0,
+     "years_right": true
+    },
+    "payments": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    },
+    "ml": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    },
+    "embedded": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    }
+   },
+   "seconds": [
+    7.298,
+    7.433,
+    7.152,
+    7.044,
+    2.124,
+    2.052
+   ],
+   "cost": 0.0009857,
+   "failures": 0,
+   "tokens": [
+    4037,
+    1164
+   ]
+  },
+  "eval-local-qwen3.5-4b": {
+   "items": {
+    "meera": {
+     "leaks": [],
+     "project_recall": 1.0,
+     "project_precision": 1.0,
+     "missed_projects": [],
+     "skill_recall": 1.0,
+     "number_recall": 1.0,
+     "years_right": true
+    },
+    "daniel": {
+     "leaks": [],
+     "project_recall": 1.0,
+     "project_precision": 1.0,
+     "missed_projects": [],
+     "skill_recall": 1.0,
+     "number_recall": 0.0,
+     "years_right": true
+    },
+    "sofia": {
+     "leaks": [],
+     "project_recall": 1.0,
+     "project_precision": 1.0,
+     "missed_projects": [],
+     "skill_recall": 1.0,
+     "number_recall": 1.0,
+     "years_right": true
+    },
+    "payments": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    },
+    "ml": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 0.8,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    },
+    "embedded": {
+     "leaks": [],
+     "title_right": true,
+     "level_right": true,
+     "required_recall": 1.0,
+     "optional_recall": 1.0,
+     "optional_listed_as_required": []
+    }
+   },
+   "seconds": [
+    14.382,
+    11.824,
+    180.779,
+    5.596,
+    4.675,
+    4.382
+   ],
+   "cost": 0.0,
+   "failures": 0,
+   "tokens": [
+    98277,
+    7101
+   ]
+  }
+ }
+}

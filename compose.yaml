@@ -62,6 +62,8 @@ services:
       MIGRATION_DATABASE_URL: postgresql+psycopg://interview_bud_owner:${POSTGRES_PASSWORD}@postgres:5432/interview_bud
       # Migration 0002 makes the knowledge server's login with this password.
       KNOWLEDGE_DB_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?Set KNOWLEDGE_DB_PASSWORD in .env}
+      # Migration 0003 makes the uploads door's login with this one.
+      UPLOADS_DB_PASSWORD: ${UPLOADS_DB_PASSWORD:?Set UPLOADS_DB_PASSWORD in .env}
     depends_on:
       postgres:
         condition: service_healthy
@@ -108,7 +110,9 @@ services:
       # The owner makes and migrates the test database; the tools then run as the server's login.
       TEST_OWNER_URL: postgresql+psycopg://interview_bud_owner:${POSTGRES_PASSWORD}@postgres:5432
       TEST_APP_URL: postgresql+psycopg://interview_db_app:${INTERVIEW_DB_APP_PASSWORD}@postgres:5432
+      TEST_UPLOADS_URL: postgresql+psycopg://uploads_app:${UPLOADS_DB_PASSWORD}@postgres:5432
       KNOWLEDGE_DB_PASSWORD: ${KNOWLEDGE_DB_PASSWORD:?Set KNOWLEDGE_DB_PASSWORD in .env}
+      UPLOADS_DB_PASSWORD: ${UPLOADS_DB_PASSWORD:?Set UPLOADS_DB_PASSWORD in .env}
     depends_on:
       postgres:
         condition: service_healthy
@@ -130,12 +134,20 @@ services:
       INTERVIEW_DB_AGENT_KEY: ${INTERVIEW_DB_AGENT_KEY:?Set INTERVIEW_DB_AGENT_KEY in .env}
       KNOWLEDGE_URL: http://knowledge:8300
       KNOWLEDGE_KEY: ${KNOWLEDGE_KEY:?Set KNOWLEDGE_KEY in .env}
-      GROUNDING: ${GROUNDING:-docs}
+      GROUNDING: ${GROUNDING:-off} # Step 6a's grounding, off by default (see README).
+      # Step 6b: the candidate's files. The folders are mounted read-only: the app reads them
+      # and never changes them.
+      UPLOADS_DIR: /app/uploads
+      UPLOADS_KEY: ${UPLOADS_KEY:?Set UPLOADS_KEY in .env}
+      READER_URL: http://reader:8400
+      READER_KEY: ${READER_KEY:?Set READER_KEY in .env}
+      CANDIDATE_NAME: ${CANDIDATE_NAME:-}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
     volumes:
       - ./transcripts:/app/transcripts
+      - ./uploads:/app/uploads:ro
     depends_on:
       gateway:
         condition: service_healthy
@@ -143,8 +155,11 @@ services:
         condition: service_healthy
       knowledge:
         condition: service_healthy
+      reader:
+        condition: service_healthy
 
-  # Step 6a: search over the trusted docs (mcp_servers/knowledge/sources.yaml).
+  # Two doors: search over the trusted docs (step 6a, mcp_servers/knowledge/sources.yaml),
+  # and the candidate's own files (step 6b), each with its own key and database login.
   knowledge:
     image: interview-bud/knowledge:local
     build:
@@ -156,6 +171,9 @@ services:
       # Its own login: read the docs, nothing else.
       DATABASE_URL: postgresql+psycopg://knowledge_reader:${KNOWLEDGE_DB_PASSWORD}@postgres:5432/interview_bud
       KNOWLEDGE_KEY: ${KNOWLEDGE_KEY:?Set KNOWLEDGE_KEY in .env}
+      # The uploads door's login: the uploads tables, nothing else.
+      UPLOADS_DATABASE_URL: postgresql+psycopg://uploads_app:${UPLOADS_DB_PASSWORD}@postgres:5432/interview_bud
+      UPLOADS_KEY: ${UPLOADS_KEY:?Set UPLOADS_KEY in .env}
     depends_on:
       postgres:
         condition: service_healthy
@@ -189,6 +207,24 @@ services:
         condition: service_healthy
       interview-db-migrate:
         condition: service_completed_successfully
+
+  # Step 6b: turns one file into blocks (Docling, RapidOCR, a headless Chromium). It has no
+  # database login and no model key: it gets a file and returns what it found.
+  reader:
+    image: interview-bud/reader:local
+    build:
+      context: .
+      dockerfile: deploy/reader/Dockerfile
+    ports:
+      - "127.0.0.1:8400:8400"
+    environment:
+      READER_KEY: ${READER_KEY:?Set READER_KEY in .env}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8400/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    restart: unless-stopped
 
 volumes:
   postgres-data:

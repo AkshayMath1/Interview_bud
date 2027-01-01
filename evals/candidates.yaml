@@ -22,6 +22,8 @@ models:
   eval-openai-gpt-6-luna:    {price: [0.10, 0.50], workers: 4}
   eval-openai-gpt-6.1-terra: {price: [1.00, 5.00], workers: 4}
   eval-openai-gpt-6.2-sol:   {price: [2.00, 10.00], workers: 4}
+  # Step 6b: the local model, for the profiler. Free; Ollama's settings are in evals.yaml.
+  eval-local-qwen3.5-4b:     {price: [0, 0], free: true, workers: 1, effort: null}
 
 # tokens: per call, [input, output], for the estimate only. Inputs were measured from the
 # real requests (characters / 4, plus the output schema); outputs are guesses until the
@@ -39,6 +41,14 @@ roles:
     effort: medium
     tokens: [900, 6000]
     candidates: [eval-groq-gpt-oss-120b, eval-gemini-4-hydrogen, eval-openai-gpt-6.2-sol]
+  # Step 6b: reads a résumé or job description into a profile, once per new file. Simple
+  # extraction, so a small model may do. Gemini isn't a candidate: its free tier may use what
+  # it is sent to improve Google's models, and a real résumé is personal data. Run with
+  # scripts/run_profiler_eval.py, not run_evals.py.
+  profiler:
+    effort: low
+    tokens: [900, 700]
+    candidates: [eval-groq-gpt-oss-120b, eval-openai-gpt-6-luna, eval-local-qwen3.5-4b]
 
 # The most that every run together may spend on paid models (OpenAI), in US dollars: the
 # user's limit, set on 24 December 2026. It covers retries and reruns too. The run script

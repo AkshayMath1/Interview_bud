@@ -10,7 +10,11 @@ class KnowledgeSettings(BaseSettings):
     # The server logs in as knowledge_reader (read the docs, nothing else); the loader, as
     # the owner, because it replaces a source's rows.
     database_url: SecretStr
-    knowledge_key: SecretStr = SecretStr("")  # The server's endpoint key. The loader needs none.
+    knowledge_key: SecretStr = SecretStr("")  # The search door's key. The loader needs none.
+    # Step 6b: the uploads door, as uploads_app (the uploads tables, nothing else). Without
+    # an address the server opens only the search door.
+    uploads_database_url: SecretStr | None = None
+    uploads_key: SecretStr = SecretStr("")
     port: int = 8300
     # Downloaded pages, so loading again doesn't fetch them again. A Docker volume.
     cache_dir: str = "/cache"

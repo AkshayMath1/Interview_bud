@@ -11,7 +11,15 @@ from strands.models.openai import OpenAIModel
 
 from core.settings import Settings
 
-Role = Literal["planner", "evaluator", "interviewer", "judge", "curator"]
+Role = Literal[
+    "planner",
+    "evaluator",
+    "interviewer",
+    "judge",
+    "curator",
+    "profiler",  # Step 6b: reads a résumé or job description into a profile.
+    "describer",  # Step 6b: describes a picture from a document (a model that can see).
+]
 ROLES: tuple[Role, ...] = get_args(Role)
 
 # Longer than the gateway's worst case (every try timing out, then the fallback), so the

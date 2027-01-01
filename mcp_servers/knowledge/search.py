@@ -25,6 +25,11 @@ METHODS: tuple[Method, ...] = ("vector", "keyword", "hybrid", "hybrid_rerank")
 # right chunk ranked below this is common enough to matter (recall@20 in the report).
 CANDIDATES = 20
 
+# How many entries the vector index (HNSW) looks at per search. With pgvector's default of
+# 40, two big code files hid the right part for 3 of 6 test questions in doc-reader-lab; 200
+# found the same top 20 as an exact search on all of them.
+EF_SEARCH = 200
+
 # Reciprocal rank fusion: a chunk scores 1 / (RRF_K + its rank) in each list, summed. 60 is
 # the value from the paper that introduced it (Cormack, Clarke and Buettcher, SIGIR 2009),
 # and the usual default: it keeps one list's top rank from outweighing agreement between
@@ -94,7 +99,13 @@ def fuse(lists: Sequence[Sequence[tuple[int, float]]]) -> list[tuple[int, float]
     return sorted(fused.items(), key=lambda item: (-item[1], item[0]))
 
 
+def widen_vector_search(connection) -> None:
+    """For this transaction only."""
+    connection.execute(text(f"SET LOCAL hnsw.ef_search = {EF_SEARCH}"))
+
+
 def _vector(connection, embedding: list[float], limit: int) -> list[tuple[int, float]]:
+    widen_vector_search(connection)
     distance = DocChunk.embedding.cosine_distance(embedding)
     rows = connection.execute(
         select(DocChunk.id, (1 - distance).label("score")).order_by(distance).limit(limit)

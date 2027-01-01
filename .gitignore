@@ -17,3 +17,7 @@ transcripts/
 
 # Eval results (model replies, costs). The reports in evals/reports/ are kept.
 evals/runs/
+
+# The candidate's own files (step 6b): personal data, never committed. The leading slash
+# means only the top folder: evals/data/uploads/ holds fictional samples and is committed.
+/uploads/

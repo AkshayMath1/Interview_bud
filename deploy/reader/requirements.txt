@@ -1,0 +1,13 @@
+# The reader's packages. Kept out of uv.lock: Docling needs PyTorch, and the CPU-only build
+# of PyTorch (about 200 MB, against about 2.5 GB with NVIDIA's libraries) comes from
+# PyTorch's own package index, which the rest of the project has no use for.
+# The versions are the ones the reader was tested with (step 6b).
+docling==2.159.2
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu
+onnxruntime==1.32.0
+rapidocr==3.10.1
+playwright==1.66.1
+pydantic==2.14.4
+starlette==1.11.2
+uvicorn==0.58.0

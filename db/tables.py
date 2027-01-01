@@ -1,8 +1,8 @@
-"""The interview records and the trusted docs in Postgres, as SQLAlchemy tables.
+"""Interview records, trusted docs and the candidate's files in Postgres, as SQLAlchemy tables.
 
 Alembic compares these classes with the database to write each migration (db/migrations/).
-Only the MCP servers open connections (interview-db for the records, knowledge for the
-docs); the app goes through their tools.
+Only the MCP servers open connections (interview-db for the records, knowledge for the docs
+and the uploads); the app goes through their tools.
 """
 
 import uuid
@@ -178,6 +178,78 @@ class DocChunk(Base):
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
     # Postgres fills this itself from the text: the words reduced to their stems, for
     # keyword search. "running tasks" is stored as 'run' and 'task'.
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR, Computed("to_tsvector('english', text)", persisted=True)
+    )
+
+
+# --- The candidate's own files (step 6b) ---
+
+UPLOAD_KINDS = ("resume", "jd", "doc")
+PART_TYPES = ("text", "table", "code", "picture")
+
+
+class Upload(Base):
+    """One file the candidate gave: their résumé, a job description, or a document.
+
+    A résumé or job description is kept as its profile (what a model read out of it), not as
+    text. A document is kept as parts (UploadPart), for search.
+    """
+
+    __tablename__ = "uploads"
+    __table_args__ = (
+        CheckConstraint(f"kind IN {UPLOAD_KINDS}", name="kind"),
+        # The same file name twice in one folder is the same file, changed.
+        UniqueConstraint("user_id", "kind", "file_name"),
+        # One résumé per user: a new one replaces the old. Job descriptions and documents pile up.
+        Index(
+            "uq_uploads_one_resume",
+            "user_id",
+            unique=True,
+            postgresql_where="kind = 'resume'",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    file_name: Mapped[str] = mapped_column(Text)
+    # SHA-256 of the file's bytes: the same hash means nothing changed, so nothing is read again.
+    content_hash: Mapped[str] = mapped_column(String(64))
+    # When the file was last changed, as its folder says: the newest job description is used.
+    file_modified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    profile: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # Résumés and job descriptions.
+    loaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class UploadPart(Base):
+    """One searchable piece of a document: text, a table, code, or a picture's description."""
+
+    __tablename__ = "upload_parts"
+    __table_args__ = (
+        CheckConstraint(f"part_type IN {PART_TYPES}", name="part_type"),
+        UniqueConstraint("upload_id", "position"),
+        Index(
+            "ix_upload_parts_embedding",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        Index("ix_upload_parts_search_vector", "search_vector", postgresql_using="gin"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    upload_id: Mapped[int] = mapped_column(ForeignKey("uploads.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)  # 0 for the file's first part.
+    part_type: Mapped[str] = mapped_column(String(10))
+    heading: Mapped[str] = mapped_column(Text)  # "Model Metrics > Precision and recall"
+    page: Mapped[int | None] = mapped_column(Integer)  # PDFs only.
+    # Where a picture came from, such as "picture 3 on page 7": the picture itself isn't kept,
+    # the file in the candidate's folder is.
+    origin: Mapped[str | None] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
+    tokens: Mapped[int] = mapped_column(Integer)
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
     search_vector: Mapped[str] = mapped_column(
         TSVECTOR, Computed("to_tsvector('english', text)", persisted=True)
     )

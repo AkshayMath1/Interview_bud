@@ -24,6 +24,12 @@ model_list:
     litellm_params: *ollama
   - model_name: curator
     litellm_params: *ollama
+  # Step 6b: reads a résumé or job description, once per new file. In the profiler eval the
+  # local model found every project and skill, but copied fewer of the results' numbers.
+  - model_name: profiler
+    litellm_params: *ollama
+  - model_name: describer # Step 6b: qwen3.5 can see pictures, so the same local model.
+    litellm_params: *ollama
   - model_name: judge
     litellm_params:
       model: openai/gpt-6-luna

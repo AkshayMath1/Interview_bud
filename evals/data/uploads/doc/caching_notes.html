@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Caching notes</title>
+<style>
+  body { font-family: sans-serif; max-width: 860px; margin: 2rem auto; }
+  .box { fill: #e8f1fb; stroke: #1d5fa8; stroke-width: 2; }
+  .db { fill: #fdeee8; stroke: #b4441c; stroke-width: 2; }
+  .label { font: 14px sans-serif; fill: #10233a; }
+  .arrow { stroke: #10233a; stroke-width: 2; marker-end: url(#head); }
+  table { border-collapse: collapse; } td, th { border: 1px solid #999; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<h1>Caching notes</h1>
+
+<h2>Cache-aside reads</h2>
+<p>The application asks the cache first. On a miss it reads the database, then writes the
+value into the cache with a time to live (TTL), so the next read is a hit.</p>
+
+<figure>
+<svg width="620" height="170" viewBox="0 0 620 170" role="img">
+  <defs>
+    <marker id="head" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#10233a"/>
+    </marker>
+  </defs>
+  <rect class="box" x="10" y="55" width="140" height="60" rx="8"/>
+  <text class="label" x="45" y="90">App server</text>
+  <rect class="box" x="240" y="55" width="140" height="60" rx="8"/>
+  <text class="label" x="265" y="90">Redis cache</text>
+  <rect class="db" x="470" y="55" width="140" height="60" rx="8"/>
+  <text class="label" x="500" y="90">PostgreSQL</text>
+  <line class="arrow" x1="150" y1="75" x2="238" y2="75"/>
+  <text class="label" x="160" y="65">1. get</text>
+  <line class="arrow" x1="380" y1="75" x2="468" y2="75"/>
+  <text class="label" x="385" y="65">2. miss: query</text>
+  <line class="arrow" x1="470" y1="105" x2="382" y2="105"/>
+  <text class="label" x="385" y="135">3. set with TTL</text>
+</svg>
+<figcaption>Cache-aside: get, miss, query the database, set with a TTL.</figcaption>
+</figure>
+
+<h2>Hit rate by TTL</h2>
+<p>Measured on a test service with 10,000 keys.</p>
+<canvas id="hits" width="520" height="220"></canvas>
+<script>
+  const c = document.getElementById('hits').getContext('2d');
+  const data = [["1 min", 42], ["5 min", 71], ["15 min", 86], ["60 min", 93]];
+  c.fillStyle = '#ffffff'; c.fillRect(0, 0, 520, 220);
+  c.font = '14px sans-serif';
+  data.forEach(([label, value], i) => {
+    const x = 40 + i * 120, h = value * 1.8;
+    c.fillStyle = '#1d5fa8'; c.fillRect(x, 200 - h, 70, h);
+    c.fillStyle = '#10233a'; c.fillText(value + '%', x + 18, 195 - h); c.fillText(label, x + 12, 216);
+  });
+</script>
+
+<h2>Eviction policies</h2>
+<table>
+  <tr><th>Policy</th><th>Evicts</th><th>Good for</th></tr>
+  <tr><td>LRU</td><td>the least recently used key</td><td>most web caches</td></tr>
+  <tr><td>LFU</td><td>the least frequently used key</td><td>a stable set of hot keys</td></tr>
+  <tr><td>TTL</td><td>keys past their time to live</td><td>data that goes stale</td></tr>
+</table>
+
+<h2>Stampede protection</h2>
+<p>When a popular key expires, many requests miss at once and all query the database. A lock
+lets one request rebuild the value while the others wait or get the old value.</p>
+<pre><code>def get_user(user_id):
+    value = cache.get(user_id)
+    if value is None:
+        with cache.lock(f"lock:{user_id}", timeout=5):
+            value = cache.get(user_id) or db.load_user(user_id)
+            cache.set(user_id, value, ttl=600)
+    return value
+</code></pre>
+</body>
+</html>

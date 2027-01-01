@@ -14,14 +14,16 @@ x-ollama: &ollama
   timeout: 180
 
 model_list:
-  - model_name: planner # Runs once; the bigger model writes better marking schemes.
+  # Step 6b: OpenAI's luna, not Groq. With a résumé or job profile in the request, Groq's
+  # 120b broke the tool call (or ran out of tokens) on 10 of 11 tries, on 28 December 2026;
+  # with the topic alone it still worked. Luna made 5 of 5 plans that kept the mix, in 13 to
+  # 25 s; one plan was 2,363 tokens in and 2,419 out, about $0.0014.
+  - model_name: planner # Runs once per interview.
     litellm_params:
-      model: groq/openai/gpt-oss-120b
-      api_key: os.environ/GROQ_API_KEY
-      reasoning_effort: medium
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
       timeout: 60
-      max_budget: 0.05 # US dollars per day, at Groq's paid prices. The free tier costs nothing.
-      # 0.01 ran out after about 6 plans once each question had a deeper one.
+      max_budget: 0.05 # US dollars per day: about 35 plans.
       budget_duration: 1d
   - model_name: evaluator # Runs on every answer: small, with little reasoning, so it is fast.
     litellm_params:
@@ -55,6 +57,19 @@ model_list:
       timeout: 30
       max_budget: 0.01
       budget_duration: 1d
+  # Step 6b: once per new résumé or job description. OpenAI's luna, not Groq: in the
+  # profiler eval (evals/reports/2026-12-28/profiler.md) Groq's 120b broke the tool call on
+  # all 3 résumés, and luna got every check right, at about $0.0002 a file.
+  - model_name: profiler
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 60
+      max_budget: 0.05 # US dollars per day: about 250 files.
+      budget_duration: 1d
+  # Step 6b: pictures stay on this computer. Groq's models here can't see pictures anyway.
+  - model_name: describer
+    litellm_params: *ollama
   - model_name: local-backup
     litellm_params: *ollama
 
@@ -65,6 +80,7 @@ router_settings:
     - interviewer: [local-backup]
     - judge: [local-backup]
     - curator: [local-backup]
+    - profiler: [local-backup]
 
 litellm_settings:
   num_retries: 1

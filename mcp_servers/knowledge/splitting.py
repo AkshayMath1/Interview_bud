@@ -253,7 +253,7 @@ def _pieces(section: Section, count: Callable[[str], int], limit: int) -> Iterat
     room = limit - count(head)
     current: list[str] = []
     size = 0
-    for part in _parts(section.body, count, room):
+    for part in cut_to_fit(section.body, count, room):
         part_size = count(part)
         if current and size + part_size > room:
             yield head + "\n\n".join(current)
@@ -264,7 +264,7 @@ def _pieces(section: Section, count: Callable[[str], int], limit: int) -> Iterat
         yield head + "\n\n".join(current)
 
 
-def _parts(body: str, count: Callable[[str], int], room: int) -> Iterator[str]:
+def cut_to_fit(body: str, count: Callable[[str], int], room: int) -> Iterator[str]:
     """Paragraphs; a paragraph still too long is cut by lines, then by words."""
     for paragraph in re.split(r"\n\s*\n", body):
         if not paragraph.strip():

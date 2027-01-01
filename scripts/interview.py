@@ -25,7 +25,7 @@ from strands.types.exceptions import (
     StructuredOutputException,
 )
 
-from core import interview_db, knowledge
+from core import interview_db, knowledge, uploads
 from core.agents import evaluator, interviewer, planner
 from core.controller import Clock
 from core.controller.saving import SavedInterview
@@ -153,12 +153,24 @@ def start_session(
         session_baggage(session_id),
         trace.get_tracer("interview-bud").start_as_current_span("planning"),
     ):
+        mine = candidate_files(settings, topic)
         found = knowledge.grounding_for(settings, topic)
         passages = found.passages if found else []
-        plan = planner.plan_interview(create_model(settings, "planner"), topic, level, passages)
-        plan = planner.drop_unknown_sources(plan, passages)
+        plan = planner.plan_interview(
+            create_model(settings, "planner"),
+            topic,
+            level,
+            passages,
+            resume=mine.resume,
+            job=mine.job,
+            parts=mine.parts,
+        )
+        plan = planner.drop_unknown_sources(plan, passages, mine.parts)
+        plan = planner.attach_references(plan, passages, mine.parts)
         store.start(topic, level, PROMPT_VERSIONS, clock.session_seconds)
-    print(grounding_note(settings, found), flush=True)
+    if settings.grounding == "docs":
+        print(grounding_note(settings, found), flush=True)
+    print(mix_note(plan, mine), flush=True)
     backup = create_backup_model(settings)  # For the interviewer and evaluator, not the planner.
     evaluator_model = create_model(settings, "evaluator")
     return InterviewSession(
@@ -171,10 +183,50 @@ def start_session(
     )
 
 
+def candidate_files(settings: Settings, topic: str) -> uploads.PlanningInputs:
+    """Bring the stored files up to date with the folders, then get what the planner uses.
+
+    Without the uploads door's key, or with the door away, the interview goes on from the
+    topic alone, and says so if there were files to use.
+    """
+    if not settings.uploads_key.get_secret_value():
+        if uploads.has_files(settings):
+            print("Your files weren't used: set UPLOADS_KEY in .env (see .env.example).")
+        return uploads.PlanningInputs()
+    try:
+        with uploads.UploadsDoor(settings) as door:
+            report = uploads.sync(settings, door)
+            print(sync_note(report), flush=True)
+            mine = uploads.for_planning(door, topic)
+    except uploads.UploadsUnavailable as error:
+        if uploads.has_files(settings):
+            print(f"Your files weren't used: {error}. Start it with: docker compose up -d")
+        return uploads.PlanningInputs()
+    for line in mine.used:
+        print(f"Using your {line}")
+    return mine
+
+
+def sync_note(report: uploads.SyncReport) -> str:
+    """What changed in the stored files, in a few lines."""
+    counts = [f"{len(report.added)} read", f"{len(report.removed)} removed"]
+    lines = [f"Your files: {', '.join(counts)}, {report.unchanged} unchanged."]
+    lines += [f"  Couldn't use {failure}" for failure in report.failed]
+    lines += [f"  {note}" for note in report.notes]
+    return "\n".join(lines)
+
+
+def mix_note(plan, mine: uploads.PlanningInputs) -> str:
+    """Where the questions come from, as code asked for and as the plan came out."""
+    wanted = planner.question_mix(mine.resume is not None, mine.job is not None)
+    line = f"Questions: {planner.mix_text(planner.mix_of(plan))}."
+    if not planner.keeps_to_mix(plan, wanted):
+        line += f" (Asked for {planner.mix_text(wanted)}; the planner didn't keep to it.)"
+    return line
+
+
 def grounding_note(settings: Settings, found) -> str:
-    """One line on where the questions come from."""
-    if settings.grounding == "off":
-        return "Questions from the model's own knowledge (grounding is off)."
+    """With GROUNDING=docs (step 6a), one line on what the trusted docs gave."""
     if found is None:
         return "Not grounded: the trusted docs couldn't be reached. Verify the questions."
     if not found.grounded:

@@ -29,6 +29,7 @@ from openai import APIConnectionError, APIStatusError
 from core.agents.evaluator import EvaluatorFailed
 from core.agents.interviewer import InterviewerFailed
 from core.agents.planner import PlannerFailed
+from core.agents.profiler import ProfilerFailed
 from core.models import gateway_model
 from core.settings import Settings
 from evals.config import Config
@@ -50,7 +51,7 @@ RATE_LIMIT_RETRIES = 2
 
 # The app's own "no usable reply after every try". Only these count against a model. Any
 # other error is a bug in the eval itself, and must not be saved as the model's failure.
-MODEL_FAILURES = (EvaluatorFailed, InterviewerFailed, PlannerFailed, JudgeFailed)
+MODEL_FAILURES = (EvaluatorFailed, InterviewerFailed, PlannerFailed, ProfilerFailed, JudgeFailed)
 
 # How the gateway says a candidate's daily budget is spent. LiteLLM 1.114.2 raises a plain
 # ValueError, "No deployments available - crossed budget: Exceeded budget for deployment ..."

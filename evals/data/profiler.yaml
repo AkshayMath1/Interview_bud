@@ -1,0 +1,59 @@
+# What a correct profile of each sample file holds, written by hand from the files in
+# evals/data/uploads/ (all fictional). evals/profiler.py scores each model's profile against
+# it, by code: no judge model.
+#
+# name and personal: removed before the model reads the file (core/privacy.py); the eval
+# checks none of them comes back in the profile.
+# years: total years of work from the dates, or null; within half a year counts as right.
+items:
+  - id: meera
+    kind: resume
+    file: resume/meera_kulkarni_backend.md
+    name: Meera Kulkarni
+    personal: [meera.kulkarni@example.com, 555 012 3456, meera-kulkarni-example, meera-example, kulkarni]
+    projects: [Order Service Rewrite, Search Autocomplete, Internal Metrics Dashboard]
+    skills: [Python, FastAPI, PostgreSQL, Redis, RabbitMQ, Elasticsearch, Docker, Prometheus, Grafana, AWS]
+    numbers: ["900", "300", "40%"]
+    years: 5
+  - id: daniel
+    kind: resume
+    file: resume/daniel_okafor_ml.md
+    name: Daniel Okafor
+    personal: [d.okafor@example.com, 201-7788, danielokafor, okafor]
+    projects: [Churn Prediction Model, RAG Support Assistant, Feature Store Migration]
+    skills: [Python, scikit-learn, XGBoost, PyTorch, pgvector, Spark, Airflow, SQL, Docker]
+    numbers: ["0.71", "0.83", "62%", "81%"]
+    years: 3
+  - id: sofia
+    kind: resume
+    file: resume/sofia_lindqvist_embedded.md
+    name: Sofia Lindqvist
+    personal: [sofia.lindqvist@example.com, 555 123 456, lindqvist]
+    projects: [Battery Monitor Firmware, Maze Solver Robot, Library Management CLI]
+    skills: [C, C++, FreeRTOS, STM32, I2C, Git, unit testing]
+    numbers: ["20%"]
+    years: 1.5 # The résumé says 1.5 years; the job's dates (2024 – 2025) give 1. Both count.
+  - id: payments
+    kind: jd
+    file: jd/senior_backend_payments.md
+    personal: [jobs@example.com]
+    title: Senior Backend Engineer
+    level: senior
+    required: [Go, Python, Kafka, PostgreSQL, Kubernetes]
+    nice_to_have: [PCI DSS, Terraform]
+  - id: ml
+    kind: jd
+    file: jd/ml_engineer_mid.md
+    personal: []
+    title: Machine Learning Engineer
+    level: mid
+    required: [Python, PyTorch, MLOps, monitoring, SageMaker]
+    nice_to_have: [healthcare]
+  - id: embedded
+    kind: jd
+    file: jd/graduate_embedded.md
+    personal: [careers@example.com, 555 0100]
+    title: Graduate Embedded Software Engineer
+    level: junior
+    required: [C, C++, RTOS, CAN, unit testing]
+    nice_to_have: [Python, oscilloscope]

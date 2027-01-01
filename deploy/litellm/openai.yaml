@@ -47,6 +47,19 @@ model_list:
       timeout: 30
       max_budget: 0.10
       budget_duration: 1d
+  # Step 6b: once per new résumé or job description. Best in the profiler eval
+  # (evals/reports/2026-12-28/profiler.md): every check right, about $0.0002 a file.
+  - model_name: profiler
+    litellm_params:
+      model: openai/gpt-6-luna
+      api_key: os.environ/OPENAI_API_KEY
+      timeout: 60
+      max_budget: 0.05
+      budget_duration: 1d
+  # Step 6b: the local model first. Its descriptions of the test pictures were good enough
+  # (see the step 6b guide); luna can see pictures too, if they ever fall short.
+  - model_name: describer
+    litellm_params: *ollama
   - model_name: local-backup
     litellm_params: *ollama
 
@@ -57,6 +70,7 @@ router_settings:
     - interviewer: [local-backup]
     - judge: [local-backup]
     - curator: [local-backup]
+    - profiler: [local-backup]
 
 litellm_settings:
   num_retries: 1
